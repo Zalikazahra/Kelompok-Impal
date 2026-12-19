@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Dashboard Guru — TRACELY</title>
+  <link rel="stylesheet" href="/assets/styles.css" />
+</head>
+<body>
+  <header class="tracely-navbar" style="background: transparent; border-bottom: none;">
+    <div class="tracely-nav-left">
+      <button type="button" class="nav-icon-btn" id="menu-toggle-btn" aria-label="Buka menu">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
+          <line x1="3" y1="6" x2="21" y2="6" />
+          <line x1="3" y1="12" x2="21" y2="12" />
+          <line x1="3" y1="18" x2="21" y2="18" />
+        </svg>
+      </button>
+      <a href="/dashboard-guru" class="tracely-brand">
+        <span class="tracely-logo-box">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5a2.5 2.5 0 1 1 0-5 2.5 2.5 0 0 1 0 5z"/>
+          </svg>
+        </span>
+        <span class="tracely-brand-text">TRACELY</span>
+      </a>
+    </div>
+
+    <div style="display:flex;align-items:center;gap:12px;">
+      <a href="/login?role=siswa" target="_blank" class="link-crimson" style="font-size:12.5px;">
+        Buka Tab Siswa ↗
+      </a>
+    </div>
+  </header>
+
+  <main class="guru-dash-stage">
+    <div class="guru-dash-grid">
+      <!-- Kiri: Sambutan Guru -->
+      <section>
+        <h1 class="guru-welcome-title">
+          Selamat Datang,<br />
+          <span id="guru-nama">Memuat...</span>
+        </h1>
+        <p class="guru-meta-line">
+          Peran: <span id="guru-wali-kelas">Wali Kelas</span> &bull;<br />
+          SMAN 1 Dayeuhkolot &bull; <span class="guru-meta-highlight">Monitoring Absensi</span>
+        </p>
+      </section>
+
+      <!-- Kanan: Tombol Guru monitoring & informasi -->
+      <section class="guru-action-col">
+        <a href="/daftar-kelas" class="btn-guru-monitoring" id="guru-monitoring-btn">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="3" y1="7" x2="10" y2="7" />
+            <polyline points="14 7 16 9 20 5" />
+            <line x1="3" y1="15" x2="10" y2="15" />
+            <polyline points="14 15 16 17 20 13" />
+          </svg>
+          <span>Guru monitoring</span>
+        </a>
+
+        <div class="guru-info-pill">informasi</div>
+        <p class="guru-info-desc">
+          sistem absensi berbasis gps membantu proses kehadiran menjadi lebih cepat, aman, dan real-time langsung dari perangkat
+        </p>
+      </section>
+    </div>
+  </main>
+
+  <script src="/assets/app.js"></script>
+  <script src="/assets/nav-drawer.js"></script>
+  <script>
+    (async function () {
+      try {
+        const res = await fetch('/api/me/guru', { cache: 'no-store' });
+        if (!res.ok) {
+          window.location.href = '/login?role=guru';
+          return;
+        }
+        const { user } = await res.json();
+        document.getElementById('guru-nama').textContent = user.nama;
+        if (user.nama_kelas) {
+          document.getElementById('guru-wali-kelas').textContent = `Wali Kelas ${user.nama_kelas}`;
+        }
+        if (user.kelas_id) {
+          document.getElementById('guru-monitoring-btn').href = `/rekap-absensi?kelas_id=${encodeURIComponent(user.kelas_id)}`;
+        }
+        window.initTracelySidebar({ role: 'guru', activeKey: 'dashboard', user });
+      } catch {
+        window.location.href = '/login?role=guru';
+      }
+    })();
+  </script>
+</body>
+</html>

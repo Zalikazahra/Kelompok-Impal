@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Berhasil Absen — TRACELY</title>
+  <link rel="stylesheet" href="/assets/styles.css" />
+</head>
+<body>
+  <div class="status-radial-glow"></div>
+
+  <main class="status-center-page">
+    <div class="status-content">
+      <div class="status-icon-success" aria-hidden="true">
+        <svg width="46" height="46" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round">
+          <polyline points="20 6 9 17 4 12" />
+        </svg>
+      </div>
+
+      <h1 class="status-title" style="margin-bottom: 6px;">Berhasil Absen</h1>
+      <div class="absen-status-green" id="absen-status-pill">&bull; HADIR TEPAT WAKTU</div>
+
+      <p class="status-subtitle" style="margin-bottom: 20px;">
+        Lokasi dan waktu berhasil<br />
+        diverifikasi oleh sistem
+      </p>
+
+      <div class="datetime-pill-card">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#6b7280" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="3" y="4" width="18" height="18" rx="2" ry="2" />
+          <line x1="16" y1="2" x2="16" y2="6" />
+          <line x1="8" y1="2" x2="8" y2="6" />
+          <line x1="3" y1="10" x2="21" y2="10" />
+        </svg>
+        <span id="absen-tanggal">-</span>
+        <span style="color:#f43f5e;">&bull;</span>
+        <span id="absen-jam">-</span>
+      </div>
+
+      <a id="lanjut-dashboard-btn" href="/dashboard-siswa" class="btn-status-cta">
+        <span>Lanjut ke Dashboard</span>
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+          <line x1="5" y1="12" x2="19" y2="12" />
+          <polyline points="12 5 19 12 12 19" />
+        </svg>
+      </a>
+    </div>
+  </main>
+
+  <script>
+    (function () {
+      const params = new URLSearchParams(window.location.search);
+      const role = params.get('role') === 'guru' ? 'guru' : 'siswa';
+      const dashboardPath = role === 'guru' ? '/dashboard-guru' : '/dashboard-siswa';
+
+      document.getElementById('lanjut-dashboard-btn').href = dashboardPath;
+
+      let result = null;
+      try {
+        result = JSON.parse(sessionStorage.getItem(`tracely_absen_result_${role}`) || 'null');
+      } catch {}
+
+      if (result && result.nama_kelas) {
+        document.getElementById('absen-status-pill').textContent = `• HADIR TEPAT WAKTU • KELAS ${result.nama_kelas}`;
+      }
+      if (result && result.tanggal_label && result.jam_wib) {
+        document.getElementById('absen-tanggal').textContent = result.tanggal_label;
+        document.getElementById('absen-jam').textContent = result.jam_wib;
+      } else {
+        const now = new Date();
+        const days = ['Minggu', 'Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu'];
+        const months = [
+          'Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni',
+          'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember',
+        ];
+        const pad = (n) => String(n).padStart(2, '0');
+        document.getElementById('absen-tanggal').textContent =
+          `${days[now.getDay()]}, ${now.getDate()} ${months[now.getMonth()]} ${now.getFullYear()}`;
+        document.getElementById('absen-jam').textContent =
+          `${pad(now.getHours())}:${pad(now.getMinutes())}:${pad(now.getSeconds())} WIB`;
+      }
+    })();
+  </script>
+</body>
+</html>

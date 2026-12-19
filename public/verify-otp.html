@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Verifikasi Kode OTP — Sistem Absensi Berbasis GPS</title>
+  <link rel="stylesheet" href="/assets/styles.css" />
+</head>
+<body>
+  <div class="ambient-bg">
+    <div class="ambient-blob blob-blue" style="opacity: 0.28;"></div>
+    <div class="ambient-blob blob-mint" style="opacity: 0.25;"></div>
+  </div>
+
+  <main class="page-shell">
+    <div class="otp-card">
+      <div class="shield-wrap">
+        <svg width="26" height="26" viewBox="0 0 24 24" fill="currentColor">
+          <path d="M12 2L4 5v6.09c0 5.05 3.41 9.76 8 10.91 4.59-1.15 8-5.86 8-10.91V5l-8-3zm-1.06 13.54L7.4 12l1.41-1.41 2.12 2.12 4.24-4.24 1.41 1.41-5.64 5.66z"/>
+        </svg>
+        <span class="shield-dot"></span>
+      </div>
+
+      <h1 class="otp-title">Verifikasi Kode OTP</h1>
+      <p class="otp-sub">Masukkan 6 digit kode verifikasi yang telah dikirimkan ke</p>
+      <div class="otp-email" id="otp-email-display">-</div>
+
+      <form id="otp-form" novalidate>
+        <div class="otp-inputs" id="otp-inputs">
+          <input type="text" inputmode="numeric" maxlength="1" class="otp-digit" aria-label="Digit 1" autocomplete="one-time-code" />
+          <input type="text" inputmode="numeric" maxlength="1" class="otp-digit" aria-label="Digit 2" />
+          <input type="text" inputmode="numeric" maxlength="1" class="otp-digit" aria-label="Digit 3" />
+          <input type="text" inputmode="numeric" maxlength="1" class="otp-digit" aria-label="Digit 4" />
+          <input type="text" inputmode="numeric" maxlength="1" class="otp-digit" aria-label="Digit 5" />
+          <input type="text" inputmode="numeric" maxlength="1" class="otp-digit" aria-label="Digit 6" />
+        </div>
+
+        <div id="otp-alert" class="alert-box"></div>
+
+        <!-- Info kotak kecil untuk testing localhost -->
+        <div id="otp-localhost-panel" class="otp-localhost-box">
+          <div>
+            <div style="font-weight: 800;">Testing Localhost OTP</div>
+            <div>Gunakan kode 6 digit berikut:</div>
+          </div>
+          <span class="otp-code-pill" id="otp-localhost-code">------</span>
+        </div>
+
+        <div class="otp-timer-row">
+          Belum menerima kode? Kirim ulang dalam <strong id="countdown-text">00:45</strong>
+        </div>
+        <button type="button" class="resend-btn" id="resend-btn">Kirim Ulang Kode</button>
+
+        <button type="submit" class="btn-primary" id="verify-submit-btn">
+          <span>Verifikasi &amp; Lanjutkan</span>
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="5" y1="12" x2="19" y2="12"/>
+            <polyline points="12 5 19 12 12 19"/>
+          </svg>
+        </button>
+      </form>
+
+      <div>
+        <a href="/login" class="back-login-link">← Kembali ke Halaman Login</a>
+      </div>
+
+      <hr class="otp-divider" />
+
+      <div class="otp-footer">
+        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="3" y="11" width="18" height="11" rx="2" ry="2"/>
+          <path d="M7 11V7a5 5 0 0 1 10 0v4"/>
+        </svg>
+        Sesi verifikasi terenkripsi aman &bull; SMAN 1 Dayeuhkolot
+      </div>
+    </div>
+  </main>
+
+  <script src="/assets/app.js"></script>
+  <script>
+    (function () {
+      const params = new URLSearchParams(window.location.search);
+      const email = (params.get('email') || sessionStorage.getItem('pending_otp_email') || '').trim().toLowerCase();
+      const emailDisplay = document.getElementById('otp-email-display');
+      const digits = Array.from(document.querySelectorAll('.otp-digit'));
+      const alertBox = document.getElementById('otp-alert');
+      const localhostPanel = document.getElementById('otp-localhost-panel');
+      const localhostCode = document.getElementById('otp-localhost-code');
+      const countdownEl = document.getElementById('countdown-text');
+      const resendBtn = document.getElementById('resend-btn');
+      const submitBtn = document.getElementById('verify-submit-btn');
+
+      if (!email) {
+        emailDisplay.textContent = '(Email belum terdaftar — silakan daftar terlebih dahulu)';
+      } else {
+        emailDisplay.textContent = email;
+        sessionStorage.setItem('pending_otp_email', email);
+      }
+
+      const testingOtp = sessionStorage.getItem('pending_otp_testing');
+      if (testingOtp && /^\d{6}$/.test(testingOtp)) {
+        localhostCode.textContent = testingOtp;
+        localhostPanel.classList.add('show');
+      }
+
+      // Countdown 45 detik
+      let secondsLeft = 45;
+      let timerId = null;
+
+      function formatTime(sec) {
+        const m = String(Math.floor(sec / 60)).padStart(2, '0');
+        const s = String(sec % 60).padStart(2, '0');
+        return `${m}:${s}`;
+      }
+
+      function startCountdown(initialSeconds = 45) {
+        if (timerId) clearInterval(timerId);
+        secondsLeft = initialSeconds;
+        countdownEl.textContent = formatTime(secondsLeft);
+        resendBtn.disabled = true;
+
+        timerId = setInterval(() => {
+          secondsLeft -= 1;
+          if (secondsLeft <= 0) {
+            clearInterval(timerId);
+            countdownEl.textContent = '00:00';
+            resendBtn.disabled = false;
+          } else {
+            countdownEl.textContent = formatTime(secondsLeft);
+          }
+        }, 1000);
+      }
+
+      startCountdown(45);
+
+      // 6 kotak input OTP UX
+      digits.forEach((input, idx) => {
+        input.addEventListener('input', (e) => {
+          const cleaned = e.target.value.replace(/\D/g, '');
+          e.target.value = cleaned.slice(-1);
+          e.target.classList.toggle('filled', e.target.value !== '');
+          if (e.target.value && idx < digits.length - 1) {
+            digits[idx + 1].focus();
+          }
+        });
+
+        input.addEventListener('keydown', (e) => {
+          if (e.key === 'Backspace' && !input.value && idx > 0) {
+            digits[idx - 1].focus();
+            digits[idx - 1].value = '';
+            digits[idx - 1].classList.remove('filled');
+          }
+        });
+
+        input.addEventListener('paste', (e) => {
+          e.preventDefault();
+          const pasted = (e.clipboardData || window.clipboardData).getData('text').replace(/\D/g, '').slice(0, 6);
+          if (!pasted) return;
+          pasted.split('').forEach((ch, i) => {
+            if (digits[i]) {
+              digits[i].value = ch;
+              digits[i].classList.add('filled');
+            }
+          });
+          const focusIdx = Math.min(pasted.length, digits.length - 1);
+          digits[focusIdx].focus();
+        });
+      });
+
+      digits[0].focus();
+
+      function showAlert(type, message) {
+        alertBox.className = `alert-box show ${type}`;
+        alertBox.textContent = message;
+      }
+
+      function getOtpCode() {
+        return digits.map((d) => d.value.trim()).join('');
+      }
+
+      resendBtn.addEventListener('click', async () => {
+        if (!email) {
+          showAlert('error', 'Email tidak tersedia. Kembali ke halaman pendaftaran.');
+          return;
+        }
+        alertBox.className = 'alert-box';
+        resendBtn.disabled = true;
+
+        try {
+          const res = await fetch('/api/resend-otp', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ email }),
+          });
+          const data = await res.json();
+
+          if (!res.ok || !data.success) {
+            showAlert('error', data.message || 'Gagal mengirim ulang kode.');
+            window.showToast('error', 'Gagal Kirim Ulang', data.message || 'Coba lagi.');
+            resendBtn.disabled = false;
+            return;
+          }
+
+          sessionStorage.setItem('pending_otp_testing', data.otp_testing);
+          localhostCode.textContent = data.otp_testing;
+          localhostPanel.classList.add('show');
+
+          digits.forEach((d) => {
+            d.value = '';
+            d.classList.remove('filled');
+          });
+          digits[0].focus();
+
+          showAlert('success', `Kode OTP baru dibuat (${data.otp_testing}).`);
+          window.showToast('success', 'Kode OTP Diperbarui', `OTP baru untuk localhost: ${data.otp_testing}`);
+          startCountdown(45);
+        } catch {
+          showAlert('error', 'Tidak dapat terhubung ke server.');
+          resendBtn.disabled = false;
+        }
+      });
+
+      document.getElementById('otp-form').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        alertBox.className = 'alert-box';
+
+        if (!email) {
+          showAlert('error', 'Email tidak ditemukan. Silakan daftar ulang.');
+          return;
+        }
+
+        const otpCode = getOtpCode();
+        if (!/^\d{6}$/.test(otpCode)) {
+          const msg = 'Masukkan 6 digit kode OTP dengan lengkap.';
+          showAlert('error', msg);
+          window.showToast('error', 'OTP Tidak Lengkap', msg);
+          return;
+        }
+
+        submitBtn.disabled = true;
+        submitBtn.querySelector('span').textContent = 'Memverifikasi...';
+
+        try {
+          const res = await fetch('/api/verify-otp', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ email, otp_code: otpCode }),
+          });
+          const data = await res.json();
+
+          if (!res.ok || !data.success) {
+            const msg = data.message || 'Kode OTP salah.';
+            showAlert('error', msg);
+            window.showToast('error', 'Verifikasi Gagal', msg);
+            submitBtn.disabled = false;
+            submitBtn.querySelector('span').textContent = 'Verifikasi & Lanjutkan';
+            return;
+          }
+
+          sessionStorage.removeItem('pending_otp_email');
+          sessionStorage.removeItem('pending_otp_testing');
+
+          window.location.href = `/register-success?role=${encodeURIComponent(data.role || 'siswa')}`;
+        } catch {
+          showAlert('error', 'Gagal terhubung ke server.');
+          submitBtn.disabled = false;
+          submitBtn.querySelector('span').textContent = 'Verifikasi & Lanjutkan';
+        }
+      });
+    })();
+  </script>
+</body>
+</html>

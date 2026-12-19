@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Login Gagal — TRACELY</title>
+  <link rel="stylesheet" href="/assets/styles.css" />
+</head>
+<body>
+  <div class="status-radial-glow" style="left: 15%; top: 55%; background: rgba(244, 63, 94, 0.25);"></div>
+  <div class="status-radial-glow" style="background: rgba(244, 63, 94, 0.14);"></div>
+
+  <main class="status-center-page">
+    <div class="status-content">
+      <div class="status-icon-failed-wrap" aria-hidden="true">
+        <svg width="42" height="42" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round">
+          <line x1="18" y1="6" x2="6" y2="18" />
+          <line x1="6" y1="6" x2="18" y2="18" />
+        </svg>
+        <span class="status-icon-failed-dot"></span>
+      </div>
+
+      <h1 class="status-title" style="margin-bottom: 10px;">Login Gagal!</h1>
+
+      <p class="status-subtitle" id="failed-subtitle">
+        Kredensial atau posisi GPS Anda belum sesuai.<br />
+        Silakan coba kembali.
+      </p>
+
+      <a id="retry-login-btn" href="/login" class="btn-status-cta">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+          <polyline points="1 4 1 10 7 10" />
+          <path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10" />
+        </svg>
+        <span>Coba Masuk Kembali</span>
+      </a>
+
+      <div id="verify-extra-link" style="margin-top: 16px; display: none;">
+        <a id="verify-link-anchor" href="/verify-otp" class="link-crimson" style="font-size: 13.5px;">
+          Verifikasi Kode OTP Sekarang →
+        </a>
+      </div>
+    </div>
+  </main>
+
+  <script>
+    (function () {
+      const params = new URLSearchParams(window.location.search);
+      const role = params.get('role') === 'guru' ? 'guru' : 'siswa';
+      const msg = params.get('msg');
+      const code = params.get('code');
+      const email = params.get('email');
+
+      const retryBtn = document.getElementById('retry-login-btn');
+      retryBtn.href = `/login?role=${encodeURIComponent(role)}`;
+
+      if (msg) {
+        const sub = document.getElementById('failed-subtitle');
+        sub.textContent = msg;
+      }
+
+      if (code === 'UNVERIFIED' && email) {
+        const extra = document.getElementById('verify-extra-link');
+        const anchor = document.getElementById('verify-link-anchor');
+        anchor.href = `/verify-otp?email=${encodeURIComponent(email)}`;
+        extra.style.display = 'block';
+      }
+    })();
+  </script>
+</body>
+</html>

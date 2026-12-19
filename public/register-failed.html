@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Pembuatan Akun Gagal — PresensiGPS</title>
+  <link rel="stylesheet" href="/assets/styles.css" />
+</head>
+<body class="clean-white-body">
+  <div class="soft-center-glow"></div>
+
+  <main class="status-center-page">
+    <div class="status-content" style="max-width: 440px;">
+      <div class="ring-reg-fail" aria-hidden="true">
+        <div class="ring-reg-fail-core">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="18" y1="6" x2="6" y2="18" />
+            <line x1="6" y1="6" x2="18" y2="18" />
+          </svg>
+        </div>
+      </div>
+
+      <h1 class="status-title" style="font-size: 28px; line-height: 1.2; margin-bottom: 12px;">
+        Pembuatan Akun<br />Gagal!
+      </h1>
+
+      <p class="status-subtitle" id="reg-fail-msg" style="max-width: 390px; margin-bottom: 24px;">
+        Maaf, terjadi kendala saat memproses pendaftaran akun PresensiGPS Anda. Silakan periksa kembali data yang dimasukkan atau coba beberapa saat lagi.
+      </p>
+
+      <a href="/register" class="btn-status-cta" style="max-width: 340px;">
+        <span>Coba Daftar Lagi</span>
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+          <line x1="5" y1="12" x2="19" y2="12" />
+          <polyline points="12 5 19 12 12 19" />
+        </svg>
+      </a>
+    </div>
+  </main>
+
+  <script>
+    (function () {
+      const params = new URLSearchParams(window.location.search);
+      const msg = params.get('msg');
+      if (msg) {
+        document.getElementById('reg-fail-msg').textContent = msg;
+      }
+    })();
+  </script>
+</body>
+</html>

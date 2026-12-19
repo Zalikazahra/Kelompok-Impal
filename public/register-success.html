@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Akun Berhasil Dibuat — PresensiGPS</title>
+  <link rel="stylesheet" href="/assets/styles.css" />
+</head>
+<body class="clean-white-body">
+  <div class="soft-center-glow"></div>
+
+  <main class="status-center-page">
+    <div class="status-content" style="max-width: 440px;">
+      <div class="ring-reg-ok" aria-hidden="true">
+        <div class="ring-reg-ok-mid">
+          <div class="ring-reg-ok-core">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round">
+              <polyline points="20 6 9 17 4 12" />
+            </svg>
+          </div>
+        </div>
+      </div>
+
+      <h1 class="status-title" style="font-size: 28px; line-height: 1.2; margin-bottom: 12px;">
+        Akun Berhasil<br />Dibuat!
+      </h1>
+
+      <p class="status-subtitle" style="max-width: 380px; margin-bottom: 24px;">
+        Akun PresensiGPS Anda telah aktif dan terverifikasi. Anda sekarang dapat masuk menggunakan kredensial yang telah didaftarkan.
+      </p>
+
+      <a id="go-login-btn" href="/login" class="btn-status-cta" style="max-width: 340px;">
+        <span>Masuk ke Halaman Login</span>
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+          <line x1="5" y1="12" x2="19" y2="12" />
+          <polyline points="12 5 19 12 12 19" />
+        </svg>
+      </a>
+    </div>
+  </main>
+
+  <script>
+    (function () {
+      const params = new URLSearchParams(window.location.search);
+      const role = params.get('role') === 'guru' ? 'guru' : 'siswa';
+      document.getElementById('go-login-btn').href = `/login?role=${encodeURIComponent(role)}`;
+    })();
+  </script>
+</body>
+</html>

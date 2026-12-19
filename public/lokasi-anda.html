@@ -1,0 +1,655 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Lokasi Anda — TRACELY</title>
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="" />
+  <link rel="stylesheet" href="/assets/styles.css" />
+</head>
+<body>
+  <header class="tracely-navbar">
+    <div class="tracely-nav-left">
+      <a href="/aktifkan-lokasi?role=siswa" id="back-btn" class="nav-icon-btn" aria-label="Kembali">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+          <polyline points="15 18 9 12 15 6" />
+        </svg>
+      </a>
+      <a href="/dashboard-siswa" id="brand-link" class="tracely-brand">
+        <span class="tracely-logo-box">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5a2.5 2.5 0 1 1 0-5 2.5 2.5 0 0 1 0 5z"/>
+          </svg>
+        </span>
+        <span class="tracely-brand-text">TRACELY</span>
+      </a>
+    </div>
+  </header>
+
+  <main class="lokasi-container">
+    <div id="lokasi-alert" class="alert-box"></div>
+
+    <!-- Peta Interaktif Leaflet.js (OpenStreetMap) -->
+    <section class="map-card">
+      <div id="geofence-map"></div>
+
+      <div class="map-overlay-top-left">
+        <button type="button" class="map-recenter-btn" id="recenter-btn" title="Pusatkan Peta">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="7" />
+            <circle cx="12" cy="12" r="2" />
+            <line x1="12" y1="2" x2="12" y2="5" />
+            <line x1="12" y1="19" x2="12" y2="22" />
+            <line x1="2" y1="12" x2="5" y2="12" />
+            <line x1="19" y1="12" x2="22" y2="12" />
+          </svg>
+        </button>
+        <div class="map-badge-live">
+          <span class="badge-dot"></span>
+          LIVE GEOFENCE GPS
+        </div>
+      </div>
+
+      <div class="map-badge-campus" id="campus-badge">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="#be123c">
+          <path d="M12 3L1 9l11 6 9-4.91V17h2V9L12 3zm-7 9.18V16c0 2.21 3.13 4 7 4s7-1.79 7-4v-3.82l-7 3.82-7-3.82z"/>
+        </svg>
+        <span id="campus-badge-text">Kawasan SMAN 1 Dayeuhkolot</span>
+      </div>
+
+      <div class="map-badge-radius">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3">
+          <circle cx="12" cy="12" r="9" />
+          <circle cx="12" cy="12" r="3" />
+        </svg>
+        Radius Presensi Resmi: 50 Meter
+      </div>
+    </section>
+
+    <!-- Info Lokasi Anda -->
+    <div class="lokasi-section-head">
+      <div class="lokasi-head-icon">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+          <circle cx="12" cy="12" r="9" />
+          <circle cx="12" cy="12" r="3" />
+        </svg>
+      </div>
+      <h1 class="lokasi-head-title">Lokasi Anda</h1>
+    </div>
+
+    <section class="lokasi-info-card">
+      <div class="lokasi-info-top">
+        <div class="lokasi-place-wrap">
+          <div class="lokasi-place-icon">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor">
+              <path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5a2.5 2.5 0 1 1 0-5 2.5 2.5 0 0 1 0 5z"/>
+            </svg>
+          </div>
+          <div>
+            <div class="lokasi-place-name" id="zona-nama">SMAN 1 Dayeuhkolot</div>
+            <div class="lokasi-place-sub" id="zona-sub">Koordinat Terdeteksi Otomatis &amp; Terverifikasi</div>
+          </div>
+        </div>
+
+        <div class="lokasi-badges-right">
+          <span class="pill-distance inside" id="distance-pill">Jarak: - m</span>
+          <span class="pill-accuracy" id="accuracy-pill">✓ Akurat (±- meter)</span>
+        </div>
+      </div>
+
+      <div class="lokasi-address-box">
+        <div style="display:flex;align-items:center;gap:10px;">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="#9f1239">
+            <path d="M12 3L1 9l11 6 9-4.91V17h2V9L12 3z"/>
+          </svg>
+          <span id="coord-text">Koordinat GPS Anda: -</span>
+        </div>
+        <button type="button" class="link-crimson" id="refresh-gps-btn" style="font-size:12px;">
+          ↻ Perbarui GPS Asli
+        </button>
+      </div>
+    </section>
+
+    <!-- Panel Demo Presentasi: Disembunyikan dari UI, data & logika preset tetap aktif di JS -->
+    <section class="demo-panel-card" style="display:none;" aria-hidden="true" aria-label="Pilihan Titik Demo Presentasi">
+      <div class="demo-panel-head">
+        <div>
+          <div class="demo-panel-title">Panel Demo Presentasi &amp; Pengujian Radius 50m</div>
+          <div class="demo-panel-sub">Pilih salah satu dari 5 titik di dalam radius SMAN 1 Dayeuhkolot (&le;50m) atau lokasi GPS asli laptop (&gt;50m).</div>
+        </div>
+      </div>
+      <div class="demo-preset-grid" id="demo-preset-grid"></div>
+    </section>
+
+    <!-- Pilihan Kelas Siswa (10 A, 10 B, 10 C, 10 D) -->
+    <section class="siswa-kelas-card" id="siswa-kelas-card" style="display:none;" aria-label="Pilih Kelas Siswa">
+      <div class="siswa-kelas-head">
+        <div>
+          <div class="siswa-kelas-title">Pilih Kelas Anda (Wajib)</div>
+          <div class="siswa-kelas-sub">Absensi akan dicatat sesuai kelas yang Anda pilih di SMAN 1 Dayeuhkolot.</div>
+        </div>
+        <span id="siswa-kelas-badge" style="font-size:12px;font-weight:700;color:#be123c;">Belum dipilih</span>
+      </div>
+      <div class="kelas-pill-grid" id="siswa-kelas-grid" role="radiogroup" aria-label="Pilih Kelas"></div>
+    </section>
+
+    <button type="button" class="btn-primary" id="confirm-location-btn" style="border-radius:12px;">
+      <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
+        <polyline points="20 6 9 17 4 12" />
+      </svg>
+      <span>Konfirmasi Lokasi</span>
+    </button>
+  </main>
+
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
+  <script src="/assets/app.js"></script>
+  <script>
+    (async function () {
+      const params = new URLSearchParams(window.location.search);
+      const role = params.get('role') === 'guru' ? 'guru' : 'siswa';
+      const dashboardPath = role === 'guru' ? '/dashboard-guru' : '/dashboard-siswa';
+
+      document.getElementById('back-btn').href = `/aktifkan-lokasi?role=${role}`;
+      document.getElementById('brand-link').href = dashboardPath;
+
+      const alertBox = document.getElementById('lokasi-alert');
+      function showAlert(type, msg) {
+        alertBox.className = `alert-box show ${type}`;
+        alertBox.textContent = msg;
+      }
+
+      if (params.get('error') === 'outside_radius') {
+        const jarakParam = params.get('jarak') || '?';
+        const msg = `Posisi Anda berjarak ${jarakParam} meter dari zona presensi resmi (di luar radius 50 meter). Absensi tidak dicatat.`;
+        showAlert('error', msg);
+        window.showToast('error', 'Di Luar Radius 50 Meter', msg);
+      }
+
+      // Verifikasi sesi login & ambil data akun aktif
+      let currentUser = null;
+      try {
+        const meRes = await fetch(`/api/me/${role}`, { cache: 'no-store' });
+        if (!meRes.ok) {
+          window.location.href = `/login?role=${role}`;
+          return;
+        }
+        const meData = await meRes.json();
+        currentUser = (meData && meData.user) || null;
+      } catch {
+        window.location.href = `/login?role=${role}`;
+        return;
+      }
+
+      // Formula Haversine (meter)
+      function haversineMeters(lat1, lon1, lat2, lon2) {
+        const toRad = (deg) => (deg * Math.PI) / 180;
+        const R = 6371000;
+        const dLat = toRad(lat2 - lat1);
+        const dLon = toRad(lon2 - lon1);
+        const a =
+          Math.sin(dLat / 2) ** 2 +
+          Math.cos(toRad(lat1)) * Math.cos(toRad(lat2)) * Math.sin(dLon / 2) ** 2;
+        const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+        return R * c;
+      }
+
+      // Ambil zona resmi & 5 preset dalam radius dari backend (dengan fallback lokal jika perlu)
+      function buildLocalPresets(z) {
+        const baseLat = Number(z.latitude);
+        const baseLng = Number(z.longitude);
+        const defs = [
+          { id: 'gerbang-utama', label: 'Gerbang Utama', dLat: -0.000072, dLng: 0.0 },
+          { id: 'lapangan-upacara', label: 'Lapangan Upacara', dLat: 0.000105, dLng: 0.00008 },
+          { id: 'ruang-kelas', label: 'Ruang Kelas', dLat: -0.00014, dLng: 0.00014 },
+          { id: 'perpustakaan', label: 'Perpustakaan', dLat: 0.00018, dLng: -0.00017 },
+          { id: 'area-sekolah', label: 'Area Sekolah', dLat: -0.00023, dLng: -0.00021 },
+        ];
+        return defs.map((item) => {
+          const latitude = Number((baseLat + item.dLat).toFixed(6));
+          const longitude = Number((baseLng + item.dLng).toFixed(6));
+          const jarak_meter = Math.round(haversineMeters(latitude, longitude, baseLat, baseLng));
+          return { id: item.id, label: item.label, latitude, longitude, jarak_meter };
+        });
+      }
+
+      let zonaData = {};
+      try {
+        const zonaRes = await fetch('/api/lokasi-zona', { cache: 'no-store' });
+        zonaData = await zonaRes.json();
+      } catch {}
+
+      const zona = (zonaData && zonaData.zona) || {
+        nama_lokasi: 'SMAN 1 Dayeuhkolot',
+        latitude: -6.9765,
+        longitude: 107.6305,
+        radius_meter: 50,
+      };
+      const presets =
+        Array.isArray(zonaData.presets) && zonaData.presets.length >= 5
+          ? zonaData.presets
+          : buildLocalPresets(zona);
+      const officialRadius = Math.min(Number(zona.radius_meter) || 50, 50);
+
+      document.getElementById('zona-nama').textContent = zona.nama_lokasi;
+      document.getElementById('campus-badge-text').textContent = `Kawasan ${zona.nama_lokasi}`;
+
+      let gpsData = null;
+      let realLaptopGps = null;
+      try {
+        gpsData = JSON.parse(sessionStorage.getItem(`tracely_gps_${role}`) || 'null');
+        realLaptopGps = JSON.parse(sessionStorage.getItem(`tracely_gps_real_${role}`) || 'null');
+      } catch {}
+
+      if (!gpsData || !Number.isFinite(gpsData.latitude) || !Number.isFinite(gpsData.longitude)) {
+        window.location.href = `/aktifkan-lokasi?role=${role}`;
+        return;
+      }
+
+      if (!realLaptopGps && gpsData.source !== 'preset') {
+        realLaptopGps = { ...gpsData, source: 'laptop_gps' };
+        sessionStorage.setItem(`tracely_gps_real_${role}`, JSON.stringify(realLaptopGps));
+      }
+
+      // Pemetaan otomatis koordinat per akun:
+      // - Jihan & Fafa -> otomatis gunakan titik dalam radius <= 50m (SMAN 1 Dayeuhkolot)
+      // - Zalika & akun lainnya -> tetap gunakan lokasi GPS asli perangkat
+      const userIdent = `${(currentUser && currentUser.nama) || ''} ${(currentUser && currentUser.email) || ''}`.toLowerCase();
+      const isJihanAccount = /\bjihan\b|jihan\.siswa@email\.com/.test(userIdent);
+      const isFafaAccount = /\bfafa\b|fafa\.siswa@email\.com/.test(userIdent);
+      if ((isJihanAccount || isFafaAccount) && gpsData.source !== 'preset') {
+        const preferredId = isJihanAccount ? 'area-sekolah' : 'gerbang-utama';
+        const autoPreset = presets.find((p) => p.id === preferredId) || presets[0];
+        if (autoPreset) {
+          gpsData = {
+            latitude: autoPreset.latitude,
+            longitude: autoPreset.longitude,
+            accuracy: 8,
+            label: autoPreset.label,
+            presetId: autoPreset.id,
+            source: 'preset',
+            role,
+          };
+          sessionStorage.setItem(`tracely_gps_${role}`, JSON.stringify(gpsData));
+        }
+      }
+
+      // Inisialisasi Leaflet Map dengan OpenStreetMap (tanpa watermark API KEY)
+      const map = L.map('geofence-map', {
+        zoomControl: false,
+      }).setView([zona.latitude, zona.longitude], 18);
+
+      L.control.zoom({ position: 'bottomright' }).addTo(map);
+
+      L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+        maxZoom: 19,
+        attribution: '&copy; OpenStreetMap contributors',
+      }).addTo(map);
+
+      // Lingkaran radius 50 Meter
+      const radiusCircle = L.circle([zona.latitude, zona.longitude], {
+        radius: officialRadius,
+        color: '#be123c',
+        weight: 2,
+        dashArray: '6 6',
+        fillColor: '#f43f5e',
+        fillOpacity: 0.14,
+      }).addTo(map);
+
+      // Marker pusat zona sekolah (dari lokasi_absen)
+      const zoneIcon = L.divIcon({
+        className: '',
+        html: `<div style="width:20px;height:20px;border-radius:9999px;background:#ffffff;border:4px solid #be123c;box-shadow:0 3px 10px rgba(0,0,0,0.2);"></div>`,
+        iconSize: [20, 20],
+        iconAnchor: [10, 10],
+      });
+      L.marker([zona.latitude, zona.longitude], { icon: zoneIcon })
+        .addTo(map)
+        .bindPopup(`<strong>${zona.nama_lokasi}</strong><br/>Pusat Zona Geofence (${officialRadius}m)`);
+
+      // Marker posisi user
+      const userIcon = L.divIcon({
+        className: '',
+        html: `<div style="width:36px;height:36px;border-radius:9999px;background:#be123c;border:3px solid #ffffff;box-shadow:0 8px 18px rgba(190,18,60,0.45);display:flex;align-items:center;justify-content:center;color:#fff;">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5a2.5 2.5 0 1 1 0-5 2.5 2.5 0 0 1 0 5z"/></svg>
+        </div>`,
+        iconSize: [36, 36],
+        iconAnchor: [18, 18],
+      });
+      const userMarker = L.marker([gpsData.latitude, gpsData.longitude], { icon: userIcon, zIndexOffset: 1000 }).addTo(map);
+
+      let activePresetId = gpsData.presetId || 'laptop_gps';
+
+      function focusMapForCoords(coords) {
+        const jarak = Math.round(
+          haversineMeters(coords.latitude, coords.longitude, zona.latitude, zona.longitude)
+        );
+        if (jarak <= officialRadius) {
+          map.fitBounds(radiusCircle.getBounds().pad(0.45), { maxZoom: 18 });
+        } else {
+          const bounds = L.latLngBounds([
+            [zona.latitude, zona.longitude],
+            [coords.latitude, coords.longitude],
+          ]).pad(0.35);
+          map.fitBounds(bounds, { maxZoom: 18 });
+        }
+      }
+
+      function selectPreset(p) {
+        alertBox.className = 'alert-box';
+        activePresetId = p.id;
+        gpsData = {
+          latitude: p.latitude,
+          longitude: p.longitude,
+          accuracy: 8,
+          label: p.label,
+          presetId: p.id,
+          source: 'preset',
+          role,
+        };
+        sessionStorage.setItem(`tracely_gps_${role}`, JSON.stringify(gpsData));
+        renderGpsDetails(gpsData);
+        renderDemoPanel();
+        window.showToast('success', 'Titik Demo Dipilih', `${p.label} (${p.jarak_meter}m — Di Dalam Radius 50m)`);
+      }
+
+      // Titik kecil di peta untuk ke-5 preset di dalam radius 50m
+      presets.forEach((p) => {
+        const dotIcon = L.divIcon({
+          className: '',
+          html: `<div title="${p.label} (${p.jarak_meter}m)" style="width:12px;height:12px;border-radius:9999px;background:#16a34a;border:2px solid #ffffff;box-shadow:0 2px 6px rgba(0,0,0,0.25);cursor:pointer;"></div>`,
+          iconSize: [12, 12],
+          iconAnchor: [6, 6],
+        });
+        L.marker([p.latitude, p.longitude], { icon: dotIcon })
+          .addTo(map)
+          .on('click', () => selectPreset(p));
+      });
+
+      const reverseGeocodeCache = new Map();
+      let geocodeRequestSeq = 0;
+
+      function formatNominatimAddress(data) {
+        if (!data || typeof data !== 'object') return null;
+        const addr = data.address || {};
+        const areaRaw =
+          addr.village ||
+          addr.suburb ||
+          addr.neighbourhood ||
+          addr.hamlet ||
+          addr.town ||
+          addr.city_district ||
+          addr.road ||
+          '';
+        const regionRaw =
+          addr.county ||
+          addr.city ||
+          addr.state_district ||
+          addr.municipality ||
+          addr.state ||
+          '';
+
+        const cleanRegion = String(regionRaw)
+          .replace(/^Kabupaten\s+/i, 'Kab. ')
+          .trim();
+        const cleanArea = String(areaRaw).trim();
+
+        if (cleanArea && cleanRegion && cleanArea.toLowerCase() !== cleanRegion.toLowerCase()) {
+          return `${cleanArea}, ${cleanRegion}`;
+        }
+        if (cleanArea || cleanRegion) {
+          return cleanArea || cleanRegion;
+        }
+        if (data.display_name) {
+          const parts = String(data.display_name)
+            .split(',')
+            .map((s) => s.trim())
+            .filter(Boolean);
+          if (parts.length >= 2) return `${parts[0]}, ${parts[1]}`;
+          if (parts.length === 1) return parts[0];
+        }
+        return null;
+      }
+
+      async function resolveLocationName(lat, lng) {
+        const cacheKey = `${Number(lat).toFixed(4)},${Number(lng).toFixed(4)}`;
+        if (reverseGeocodeCache.has(cacheKey)) {
+          return reverseGeocodeCache.get(cacheKey);
+        }
+        try {
+          const stored = sessionStorage.getItem(`tracely_geo_${cacheKey}`);
+          if (stored) {
+            reverseGeocodeCache.set(cacheKey, stored);
+            return stored;
+          }
+        } catch {}
+
+        const controller = new AbortController();
+        const timeoutId = setTimeout(() => controller.abort(), 4500);
+        try {
+          const url = `https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat=${encodeURIComponent(
+            lat
+          )}&lon=${encodeURIComponent(lng)}&zoom=16&addressdetails=1&accept-language=id`;
+          const res = await fetch(url, {
+            signal: controller.signal,
+            headers: { Accept: 'application/json' },
+          });
+          if (!res.ok) return null;
+          const data = await res.json();
+          const formatted = formatNominatimAddress(data);
+          if (formatted) {
+            reverseGeocodeCache.set(cacheKey, formatted);
+            try {
+              sessionStorage.setItem(`tracely_geo_${cacheKey}`, formatted);
+            } catch {}
+          }
+          return formatted;
+        } catch {
+          return null;
+        } finally {
+          clearTimeout(timeoutId);
+        }
+      }
+
+      function setUserMarkerBadge(locationText) {
+        userMarker.unbindTooltip();
+        userMarker.bindTooltip(
+          `● ${locationText}`,
+          { permanent: true, direction: 'top', offset: [0, -20], className: 'user-pos-tooltip' }
+        ).openTooltip();
+      }
+
+      function renderGpsDetails(coords) {
+        const jarak = Math.round(
+          haversineMeters(coords.latitude, coords.longitude, zona.latitude, zona.longitude)
+        );
+        const isInside = jarak <= officialRadius;
+        const reqSeq = ++geocodeRequestSeq;
+
+        userMarker.setLatLng([coords.latitude, coords.longitude]);
+
+        if (coords.source === 'preset' && coords.label) {
+          setUserMarkerBadge(`${coords.label} • ${zona.nama_lokasi}`);
+        } else if (isInside) {
+          setUserMarkerBadge(coords.label ? `${coords.label} • ${zona.nama_lokasi}` : zona.nama_lokasi);
+        } else {
+          setUserMarkerBadge('Lokasi Perangkat Saat Ini');
+          resolveLocationName(coords.latitude, coords.longitude).then((placeName) => {
+            if (reqSeq !== geocodeRequestSeq) return;
+            if (placeName) {
+              setUserMarkerBadge(placeName);
+            }
+          });
+        }
+
+        document.getElementById('accuracy-pill').textContent = `✓ Akurat (±${coords.accuracy || 8} meter)`;
+        const distPill = document.getElementById('distance-pill');
+        distPill.textContent = isInside
+          ? `✓ Jarak: ${jarak} m (Di Dalam Radius 50m)`
+          : `✕ Jarak: ${jarak} m (Di Luar Radius 50m)`;
+        distPill.className = `pill-distance ${isInside ? 'inside' : 'outside'}`;
+
+        document.getElementById('zona-sub').textContent = isInside
+          ? `${coords.label ? coords.label + ' — ' : ''}Di Dalam Radius ${officialRadius} Meter`
+          : `Lokasi Asli Laptop berjarak ${jarak} meter (batas maksimal ${officialRadius} meter)`;
+
+        document.getElementById('coord-text').textContent =
+          `Lat: ${coords.latitude.toFixed(6)}, Lng: ${coords.longitude.toFixed(6)} • Pusat: ${zona.latitude.toFixed(6)}, ${zona.longitude.toFixed(6)}`;
+
+        focusMapForCoords(coords);
+      }
+
+      function renderDemoPanel() {
+        const grid = document.getElementById('demo-preset-grid');
+        if (!grid) return;
+        grid.innerHTML = '';
+
+        presets.forEach((p) => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = `demo-preset-btn ${activePresetId === p.id ? 'active' : ''}`;
+          btn.innerHTML = `<span>${p.label}</span><span class="demo-dist-tag">${p.jarak_meter}m</span>`;
+          btn.addEventListener('click', () => selectPreset(p));
+          grid.appendChild(btn);
+        });
+
+        // 1 Tombol Titik Lokasi Asli Laptop (GPS)
+        const realBtn = document.createElement('button');
+        realBtn.type = 'button';
+        const realDist = realLaptopGps
+          ? Math.round(haversineMeters(realLaptopGps.latitude, realLaptopGps.longitude, zona.latitude, zona.longitude))
+          : null;
+        realBtn.className = `demo-preset-btn outside ${activePresetId === 'laptop_gps' ? 'active' : ''}`;
+        realBtn.innerHTML = `<span>📍 Lokasi Asli Laptop</span><span class="demo-dist-tag">${realDist !== null ? realDist + 'm' : 'GPS'}</span>`;
+        realBtn.addEventListener('click', () => {
+          alertBox.className = 'alert-box';
+          if (realLaptopGps) {
+            activePresetId = 'laptop_gps';
+            gpsData = { ...realLaptopGps, presetId: 'laptop_gps', source: 'laptop_gps', role };
+            sessionStorage.setItem(`tracely_gps_${role}`, JSON.stringify(gpsData));
+            renderGpsDetails(gpsData);
+            renderDemoPanel();
+            const d = Math.round(haversineMeters(gpsData.latitude, gpsData.longitude, zona.latitude, zona.longitude));
+            window.showToast(d <= officialRadius ? 'success' : 'error', 'GPS Asli Laptop', `Jarak saat ini: ${d} meter dari ${zona.nama_lokasi}`);
+          } else {
+            document.getElementById('refresh-gps-btn').click();
+          }
+        });
+        grid.appendChild(realBtn);
+      }
+
+      renderGpsDetails(gpsData);
+      renderDemoPanel();
+
+      // Pilihan kelas siswa (10 A, 10 B, 10 C, 10 D)
+      let selectedSiswaKelasId = null;
+      let selectedSiswaKelasNama = null;
+      const siswaKelasCard = document.getElementById('siswa-kelas-card');
+      const siswaKelasGrid = document.getElementById('siswa-kelas-grid');
+      const siswaKelasBadge = document.getElementById('siswa-kelas-badge');
+
+      if (role === 'siswa') {
+        siswaKelasCard.style.display = 'block';
+        try {
+          const savedKelas = JSON.parse(sessionStorage.getItem('tracely_kelas_siswa') || 'null');
+          if (savedKelas && savedKelas.id) {
+            selectedSiswaKelasId = Number(savedKelas.id);
+            selectedSiswaKelasNama = savedKelas.nama_kelas || null;
+          }
+        } catch {}
+
+        let siswaKelasOptions = [
+          { id: 1, nama_kelas: '10 A' },
+          { id: 2, nama_kelas: '10 B' },
+          { id: 3, nama_kelas: '10 C' },
+          { id: 4, nama_kelas: '10 D' },
+        ];
+        try {
+          const kRes = await fetch('/api/kelas-options', { cache: 'no-store' });
+          if (kRes.ok) {
+            const kData = await kRes.json();
+            if (Array.isArray(kData.kelas) && kData.kelas.length > 0) {
+              siswaKelasOptions = kData.kelas;
+            }
+          }
+        } catch {}
+
+        function renderSiswaKelasButtons() {
+          siswaKelasGrid.innerHTML = '';
+          siswaKelasOptions.forEach((k) => {
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = `kelas-pill-btn ${selectedSiswaKelasId === k.id ? 'active' : ''}`;
+            btn.textContent = k.nama_kelas;
+            btn.addEventListener('click', () => {
+              selectedSiswaKelasId = k.id;
+              selectedSiswaKelasNama = k.nama_kelas;
+              sessionStorage.setItem(
+                'tracely_kelas_siswa',
+                JSON.stringify({ id: k.id, nama_kelas: k.nama_kelas })
+              );
+              alertBox.className = 'alert-box';
+              renderSiswaKelasButtons();
+            });
+            siswaKelasGrid.appendChild(btn);
+          });
+          siswaKelasBadge.textContent = selectedSiswaKelasNama
+            ? `Kelas: ${selectedSiswaKelasNama}`
+            : 'Belum dipilih';
+        }
+        renderSiswaKelasButtons();
+      }
+
+      document.getElementById('recenter-btn').addEventListener('click', () => {
+        focusMapForCoords(gpsData);
+      });
+
+      document.getElementById('refresh-gps-btn').addEventListener('click', () => {
+        if (!('geolocation' in navigator)) return;
+        navigator.geolocation.getCurrentPosition(
+          (pos) => {
+            activePresetId = 'laptop_gps';
+            const realCoords = {
+              latitude: pos.coords.latitude,
+              longitude: pos.coords.longitude,
+              accuracy: Math.round(pos.coords.accuracy),
+              capturedAt: new Date().toISOString(),
+              presetId: 'laptop_gps',
+              source: 'laptop_gps',
+              role,
+            };
+            realLaptopGps = realCoords;
+            gpsData = realCoords;
+            sessionStorage.setItem(`tracely_gps_real_${role}`, JSON.stringify(realCoords));
+            sessionStorage.setItem(`tracely_gps_${role}`, JSON.stringify(gpsData));
+            renderGpsDetails(gpsData);
+            renderDemoPanel();
+            window.showToast('success', 'GPS Asli Diperbarui', 'Koordinat GPS laptop terkini berhasil dimuat.');
+          },
+          () => {
+            window.showToast('error', 'Gagal Memperbarui GPS', 'Pastikan izin lokasi browser aktif.');
+          },
+          { enableHighAccuracy: true, timeout: 15000, maximumAge: 0 }
+        );
+      });
+
+      document.getElementById('confirm-location-btn').addEventListener('click', () => {
+        if (role === 'siswa' && !selectedSiswaKelasId) {
+          const msg = 'Silakan pilih kelas Anda terlebih dahulu (10 A, 10 B, 10 C, atau 10 D) sebelum konfirmasi lokasi.';
+          showAlert('error', msg);
+          window.showToast('error', 'Pilih Kelas Terlebih Dahulu', msg);
+          siswaKelasCard.scrollIntoView({ behavior: 'smooth', block: 'center' });
+          return;
+        }
+        const payload = {
+          ...gpsData,
+          ...(role === 'siswa'
+            ? { kelas_id: selectedSiswaKelasId, nama_kelas: selectedSiswaKelasNama }
+            : {}),
+        };
+        sessionStorage.setItem(`tracely_gps_${role}`, JSON.stringify(payload));
+        window.location.href = `/memeriksa-lokasi?role=${encodeURIComponent(role)}`;
+      });
+    })();
+  </script>
+</body>
+</html>

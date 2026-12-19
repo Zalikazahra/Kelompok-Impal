@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Aktifkan Lokasi Anda — TRACELY</title>
+  <link rel="stylesheet" href="/assets/styles.css" />
+</head>
+<body>
+  <div class="gps-mint-glow"></div>
+
+  <header class="tracely-navbar">
+    <div class="tracely-nav-left">
+      <a href="/dashboard-siswa" id="back-dashboard-btn" class="nav-icon-btn" aria-label="Kembali ke Dashboard">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+          <polyline points="15 18 9 12 15 6" />
+        </svg>
+      </a>
+      <a href="/dashboard-siswa" id="brand-dashboard-link" class="tracely-brand">
+        <span class="tracely-logo-box">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5a2.5 2.5 0 1 1 0-5 2.5 2.5 0 0 1 0 5z"/>
+          </svg>
+        </span>
+        <span class="tracely-brand-text">TRACELY</span>
+      </a>
+    </div>
+  </header>
+
+  <main class="gps-stage">
+    <div class="gps-center-box">
+      <div class="pin-halo" style="margin-bottom: 16px;">
+        <div class="pin-square-btn">
+          <svg width="32" height="32" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M12 2C8.69 2 6 4.69 6 8c0 4.5 6 10 6 10s6-5.5 6-10c0-3.31-2.69-6-6-6zm0 8.5a2.5 2.5 0 1 1 0-5 2.5 2.5 0 0 1 0 5z"/>
+            <rect x="6" y="19.5" width="12" height="2" rx="1" />
+          </svg>
+          <span class="gps-dot-green"></span>
+        </div>
+      </div>
+
+      <h1 class="gps-title">Aktifkan Lokasi Anda</h1>
+      <p class="gps-desc" id="gps-role-desc">
+        Untuk melakukan presensi kehadiran siswa, sistem membutuhkan koordinat GPS presisi tinggi agar memverifikasi Anda benar-benar berada di lingkungan sekolah.
+      </p>
+
+      <div id="gps-alert" class="alert-box" style="width: 100%; max-width: 380px;"></div>
+
+      <button type="button" class="btn-status-cta" id="activate-gps-btn" style="max-width: 340px;">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <polygon points="3 11 22 2 13 21 11 13 3 11" />
+        </svg>
+        <span id="gps-btn-text">Aktifkan &amp; Izinkan Lokasi</span>
+      </button>
+
+      <div id="gps-result-card" class="gps-result-card">
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;">
+          <span style="font-size:13px;font-weight:800;color:#15803d;">● Koordinat GPS Berhasil Diambil</span>
+          <span style="font-size:11.5px;color:#6b7280;" id="gps-accuracy">-</span>
+        </div>
+        <div style="font-size:13px;color:#27272a;line-height:1.6;">
+          <div><strong>Latitude:</strong> <span id="gps-lat">-</span></div>
+          <div><strong>Longitude:</strong> <span id="gps-lng">-</span></div>
+        </div>
+        <div style="margin-top:10px;font-size:12px;color:#52525b;">
+          Koordinat telah disimpan di sesi browser Anda dan siap diteruskan ke halaman peta &amp; validasi geofence pada tahap berikutnya.
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <script src="/assets/app.js"></script>
+  <script>
+    (async function () {
+      const params = new URLSearchParams(window.location.search);
+      const role = params.get('role') === 'guru' ? 'guru' : 'siswa';
+      const dashboardPath = role === 'guru' ? '/dashboard-guru' : '/dashboard-siswa';
+
+      document.getElementById('back-dashboard-btn').href = dashboardPath;
+      document.getElementById('brand-dashboard-link').href = dashboardPath;
+
+      if (role === 'guru') {
+        document.getElementById('gps-role-desc').textContent =
+          'Untuk melakukan presensi kehadiran guru, sistem membutuhkan koordinat GPS presisi tinggi agar memverifikasi Anda benar-benar berada di lingkungan sekolah.';
+      }
+
+      // Pastikan sesi untuk role terkait aktif
+      try {
+        const res = await fetch(`/api/me/${role}`);
+        if (!res.ok) {
+          window.location.href = `/login?role=${role}`;
+          return;
+        }
+      } catch {
+        window.location.href = `/login?role=${role}`;
+        return;
+      }
+
+      const gpsBtn = document.getElementById('activate-gps-btn');
+      const gpsBtnText = document.getElementById('gps-btn-text');
+      const alertBox = document.getElementById('gps-alert');
+      const resultCard = document.getElementById('gps-result-card');
+
+      function showAlert(type, message) {
+        alertBox.className = `alert-box show ${type}`;
+        alertBox.textContent = message;
+      }
+
+      gpsBtn.addEventListener('click', () => {
+        alertBox.className = 'alert-box';
+        resultCard.classList.remove('show');
+
+        if (!('geolocation' in navigator)) {
+          const msg = 'Browser Anda tidak mendukung Geolocation GPS.';
+          showAlert('error', msg);
+          window.showToast('error', 'GPS Tidak Didukung', msg);
+          return;
+        }
+
+        gpsBtn.disabled = true;
+        gpsBtnText.textContent = 'Mengambil Koordinat GPS...';
+
+        navigator.geolocation.getCurrentPosition(
+          (pos) => {
+            const coords = {
+              latitude: pos.coords.latitude,
+              longitude: pos.coords.longitude,
+              accuracy: Math.round(pos.coords.accuracy),
+              capturedAt: new Date().toISOString(),
+              source: 'laptop_gps',
+              role,
+            };
+
+            sessionStorage.setItem(`tracely_gps_${role}`, JSON.stringify(coords));
+            sessionStorage.setItem(`tracely_gps_real_${role}`, JSON.stringify(coords));
+
+            document.getElementById('gps-lat').textContent = coords.latitude.toFixed(6);
+            document.getElementById('gps-lng').textContent = coords.longitude.toFixed(6);
+            document.getElementById('gps-accuracy').textContent = `Akurasi ±${coords.accuracy}m`;
+            resultCard.classList.add('show');
+
+            window.showToast(
+              'success',
+              'Lokasi Diaktifkan',
+              `Koordinat (${coords.latitude.toFixed(5)}, ${coords.longitude.toFixed(5)}) berhasil diambil. Membuka peta geofence...`
+            );
+
+            gpsBtnText.textContent = 'Membuka Peta Lokasi...';
+            setTimeout(() => {
+              window.location.href = `/lokasi-anda?role=${encodeURIComponent(role)}`;
+            }, 650);
+          },
+          (err) => {
+            let msg = 'Gagal mengakses lokasi GPS.';
+            if (err.code === err.PERMISSION_DENIED) {
+              msg = 'Izin lokasi ditolak oleh browser. Silakan izinkan akses Lokasi pada pengaturan browser Anda lalu coba lagi.';
+            } else if (err.code === err.POSITION_UNAVAILABLE) {
+              msg = 'Sinyal lokasi tidak tersedia. Pastikan GPS/Location pada perangkat Anda aktif.';
+            } else if (err.code === err.TIMEOUT) {
+              msg = 'Waktu permintaan GPS habis. Silakan coba aktifkan kembali.';
+            }
+
+            showAlert('error', msg);
+            window.showToast('error', 'Akses Lokasi Gagal', msg);
+
+            gpsBtn.disabled = false;
+            gpsBtnText.textContent = 'Aktifkan & Izinkan Lokasi';
+          },
+          {
+            enableHighAccuracy: true,
+            timeout: 15000,
+            maximumAge: 0,
+          }
+        );
+      });
+    })();
+  </script>
+</body>
+</html>

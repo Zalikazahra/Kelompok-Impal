@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Dashboard Siswa — TRACELY</title>
+  <link rel="stylesheet" href="/assets/styles.css" />
+</head>
+<body>
+  <header class="tracely-navbar">
+    <div class="tracely-nav-left">
+      <button type="button" class="nav-icon-btn" id="menu-toggle-btn" aria-label="Buka menu">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
+          <line x1="3" y1="6" x2="21" y2="6" />
+          <line x1="3" y1="12" x2="21" y2="12" />
+          <line x1="3" y1="18" x2="21" y2="18" />
+        </svg>
+      </button>
+      <a href="/dashboard-siswa" class="tracely-brand">
+        <span class="tracely-logo-box">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5a2.5 2.5 0 1 1 0-5 2.5 2.5 0 0 1 0 5z"/>
+          </svg>
+        </span>
+        <span class="tracely-brand-text">TRACELY</span>
+      </a>
+    </div>
+
+    <div style="display:flex;align-items:center;gap:10px;">
+      <a href="/login?role=guru" target="_blank" class="link-crimson" style="font-size:12.5px;">
+        Tab Guru ↗
+      </a>
+      <button type="button" class="btn-outline-danger" id="logout-btn" style="padding:7px 13px;font-size:12.5px;">
+        Keluar
+      </button>
+    </div>
+  </header>
+
+  <main class="dash-main">
+    <!-- Banner Selamat Datang -->
+    <section class="welcome-banner-card">
+      <div class="welcome-left">
+        <div class="welcome-avatar-box">
+          <svg width="26" height="26" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M12 12c2.7 0 4.8-2.1 4.8-4.8S14.7 2.4 12 2.4 7.2 4.5 7.2 7.2 9.3 12 12 12zm0 2.4c-3.2 0-9.6 1.6-9.6 4.8v2.4h19.2v-2.4c0-3.2-6.4-4.8-9.6-4.8z"/>
+          </svg>
+          <span class="welcome-avatar-check">
+            <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round">
+              <polyline points="20 6 9 17 4 12" />
+            </svg>
+          </span>
+        </div>
+
+        <div>
+          <div class="welcome-kicker">Selamat Datang,</div>
+          <h1 class="welcome-name" id="user-nama">Memuat...</h1>
+          <div class="welcome-badges">
+            <span class="pill-role">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor">
+                <path d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"/>
+              </svg>
+              Peran: Siswa
+            </span>
+            <span class="pill-verified" id="verified-badge">
+              <span class="badge-dot"></span>
+              Akun Terverifikasi
+            </span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2 Kolom: Absen Sekarang & Status Hari Ini -->
+    <section class="dash-two-col">
+      <!-- Kiri: Absen Sekarang -->
+      <div class="absen-cta-card">
+        <div class="pin-halo">
+          <div class="pin-square-btn">
+            <svg width="30" height="30" viewBox="0 0 24 24" fill="currentColor">
+              <path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5a2.5 2.5 0 1 1 0-5 2.5 2.5 0 0 1 0 5z"/>
+            </svg>
+          </div>
+        </div>
+
+        <h2 class="absen-card-title">Absen Sekarang</h2>
+        <p class="absen-card-desc">
+          Lakukan absensi menggunakan GPS di lokasi Anda saat ini. Pastikan Anda berada dalam jangkauan koordinat resmi sekolah.
+        </p>
+
+        <a href="/aktifkan-lokasi?role=siswa" class="btn-absen-main" id="absen-sekarang-btn">
+          ABSEN SEKARANG
+        </a>
+      </div>
+
+      <!-- Kanan: Status Hari Ini -->
+      <div class="status-today-card">
+        <div class="status-today-header">
+          <div class="status-header-icon">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="3" y="4" width="18" height="18" rx="2" ry="2" />
+              <line x1="16" y1="2" x2="16" y2="6" />
+              <line x1="8" y1="2" x2="8" y2="6" />
+              <line x1="3" y1="10" x2="21" y2="10" />
+            </svg>
+          </div>
+          <div>
+            <div class="status-today-title">Status Hari Ini</div>
+            <div class="status-today-sub">Rekap presensi harian siswa</div>
+          </div>
+        </div>
+
+        <div class="kehadiran-box">
+          <div class="kehadiran-left">
+            <div class="kehadiran-icon">
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="3" y="4" width="18" height="18" rx="2" />
+                <line x1="9" y1="11" x2="15" y2="17" />
+                <line x1="15" y1="11" x2="9" y2="17" />
+              </svg>
+            </div>
+            <div>
+              <div class="kehadiran-kicker">STATUS KEHADIRAN</div>
+              <div class="kehadiran-val" id="status-kehadiran">Belum melakukan absen</div>
+            </div>
+          </div>
+          <span class="badge-waiting" id="status-badge">Menunggu</span>
+        </div>
+
+        <div class="metric-row">
+          <div class="metric-left">
+            <span class="metric-icon">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="12" cy="12" r="10" />
+                <polyline points="12 6 12 12 16 14" />
+              </svg>
+            </span>
+            Jam Masuk
+          </div>
+          <span class="metric-value-box" id="val-jam-masuk"></span>
+        </div>
+
+        <div class="metric-row">
+          <div class="metric-left">
+            <span class="metric-icon">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z" />
+                <circle cx="12" cy="10" r="3" />
+              </svg>
+            </span>
+            Lokasi
+          </div>
+          <span class="metric-value-box" id="val-lokasi"></span>
+        </div>
+
+        <div class="metric-row">
+          <div class="metric-left">
+            <span class="metric-icon">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="12" cy="12" r="10" />
+                <line x1="12" y1="16" x2="12" y2="12" />
+                <line x1="12" y1="8" x2="12.01" y2="8" />
+              </svg>
+            </span>
+            Keterangan
+          </div>
+          <span class="metric-value-box" id="val-keterangan"></span>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script src="/assets/app.js"></script>
+  <script src="/assets/nav-drawer.js"></script>
+  <script>
+    (async function () {
+      try {
+        const res = await fetch('/api/me/siswa');
+        if (!res.ok) {
+          window.location.href = '/login?role=siswa';
+          return;
+        }
+        const { user, todayStatus } = await res.json();
+        document.getElementById('user-nama').textContent = user.nama;
+        window.initTracelySidebar({ role: 'siswa', activeKey: 'dashboard', user });
+
+        if (todayStatus) {
+          document.getElementById('status-kehadiran').textContent = todayStatus.status || 'Belum melakukan absen';
+          const badgeEl = document.getElementById('status-badge');
+          badgeEl.textContent = todayStatus.badge || 'Menunggu';
+          badgeEl.className = todayStatus.sudahAbsen ? 'badge-hadir' : 'badge-waiting';
+          document.getElementById('val-jam-masuk').textContent = todayStatus.jam_masuk || '';
+          document.getElementById('val-lokasi').textContent = todayStatus.lokasi || '';
+          document.getElementById('val-keterangan').textContent = todayStatus.keterangan || '';
+        }
+      } catch {
+        window.location.href = '/login?role=siswa';
+      }
+
+      document.getElementById('logout-btn').addEventListener('click', async () => {
+        await fetch('/api/logout/siswa', { method: 'POST' });
+        window.location.href = '/login?role=siswa';
+      });
+    })();
+  </script>
+</body>
+</html>

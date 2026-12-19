@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Rekap Seluruh Absensi — TRACELY</title>
+  <link rel="stylesheet" href="/assets/styles.css" />
+</head>
+<body>
+  <header class="clean-topbar-pink" style="max-width: 960px;">
+    <div class="clean-topbar-left">
+      <a href="/dashboard-guru" class="circle-back-btn" aria-label="Kembali ke Dashboard Guru">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+          <line x1="19" y1="12" x2="5" y2="12" />
+          <polyline points="12 19 5 12 12 5" />
+        </svg>
+      </a>
+      <h1 class="page-title-lg">Rekap Seluruh Absensi</h1>
+    </div>
+
+    <button type="button" class="btn-outline-danger" id="refresh-rekap-btn" style="padding:7px 14px;font-size:12.5px;">
+      &#x21bb; Segarkan Data
+    </button>
+  </header>
+
+  <main class="rekap-stage">
+    <!-- Ringkasan Statistik Real-Time -->
+    <section class="rekap-kpi-grid">
+      <div class="rekap-kpi-card">
+        <div class="rekap-kpi-label">TOTAL KEHADIRAN</div>
+        <div class="rekap-kpi-row">
+          <span class="rekap-kpi-val" id="kpi-kehadiran-persen">0%</span>
+          <span class="rekap-trend-pill" id="kpi-trend-pill">&#x2191; Real-Time</span>
+        </div>
+      </div>
+
+      <div class="rekap-kpi-card">
+        <div class="rekap-kpi-label">SISWA HADIR</div>
+        <div>
+          <span class="rekap-kpi-val" id="kpi-siswa-hadir">0</span>
+          <span class="rekap-kpi-subval" id="kpi-total-siswa">/32</span>
+        </div>
+        <div class="rekap-progress-track">
+          <div class="rekap-progress-fill" id="kpi-progress-bar" style="width: 0%;"></div>
+        </div>
+      </div>
+
+      <div class="rekap-kpi-card">
+        <div class="rekap-kpi-label">RATA-RATA TERLAMBAT</div>
+        <div class="rekap-kpi-val" id="kpi-terlambat-persen">0%</div>
+        <div style="font-size: 11.5px; color: #71717a; margin-top: 4px;">Sesuai data absensi real-time</div>
+      </div>
+    </section>
+
+    <h2 class="rekap-section-title" id="rekap-kelas-heading">Data Kelas</h2>
+
+    <section class="rekap-student-list" id="rekap-student-list">
+      <div class="rekap-student-card" style="justify-content:center;color:#71717a;">
+        Memuat data absensi dari database...
+      </div>
+    </section>
+  </main>
+
+  <script src="/assets/app.js"></script>
+  <script>
+    (async function () {
+      const params = new URLSearchParams(window.location.search);
+      let kelasId = params.get('kelas_id');
+
+      try {
+        const meRes = await fetch('/api/me/guru', { cache: 'no-store' });
+        if (!meRes.ok) {
+          window.location.href = '/login?role=guru';
+          return;
+        }
+        const meData = await meRes.json();
+        if (meData.user && meData.user.kelas_id) {
+          kelasId = String(meData.user.kelas_id);
+        }
+      } catch {
+        window.location.href = '/login?role=guru';
+        return;
+      }
+      kelasId = kelasId || '1';
+
+      async function loadRekap(showNotice = false) {
+        const res = await fetch(`/api/kelas/${encodeURIComponent(kelasId)}/absensi`, { cache: 'no-store' });
+        if (res.status === 401) {
+          window.location.href = '/login?role=guru';
+          return;
+        }
+        const data = await res.json();
+        const listEl = document.getElementById('rekap-student-list');
+
+        if (!res.ok || !data.success) {
+          listEl.innerHTML = `<div class="rekap-student-card" style="justify-content:center;color:#b91c1c;">${data.message || 'Gagal memuat rekap absensi.'}</div>`;
+          return;
+        }
+
+        document.getElementById('rekap-kelas-heading').textContent = `Data ${data.kelas.nama_kelas} • SMAN 1 Dayeuhkolot`;
+        document.getElementById('kpi-kehadiran-persen').textContent = `${data.summary.total_kehadiran_persen}%`;
+        document.getElementById('kpi-siswa-hadir').textContent = String(data.summary.siswa_hadir);
+        document.getElementById('kpi-total-siswa').textContent = `/${data.summary.total_siswa}`;
+        document.getElementById('kpi-progress-bar').style.width = `${data.summary.total_kehadiran_persen}%`;
+        document.getElementById('kpi-terlambat-persen').textContent = `${data.summary.rata_rata_terlambat_persen}%`;
+
+        listEl.innerHTML = '';
+        if (!data.items || data.items.length === 0) {
+          listEl.innerHTML = `<div class="rekap-student-card" style="justify-content:center;color:#71717a;">Belum ada siswa di ${data.kelas.nama_kelas} yang melakukan absensi di database.</div>`;
+        } else {
+          data.items.forEach((item) => {
+            const card = document.createElement('div');
+            card.className = 'rekap-student-card';
+
+            const left = document.createElement('div');
+            const nameEl = document.createElement('div');
+            nameEl.className = 'rekap-student-name';
+            nameEl.textContent = item.nama;
+
+            const metaEl = document.createElement('div');
+            metaEl.className = 'rekap-student-meta';
+            metaEl.innerHTML = `
+              Hadir: ${item.tanggal_singkat} &nbsp;&bull;&nbsp; Jam Masuk: ${item.jam_masuk} &nbsp;&bull;&nbsp; Lokasi: ${item.lokasi} &nbsp;&bull;<br />
+              Keterangan: ${item.keterangan}
+            `;
+
+            left.appendChild(nameEl);
+            left.appendChild(metaEl);
+
+            const badge = document.createElement('span');
+            badge.className = 'badge-hadir-solid';
+            badge.textContent = 'HADIR';
+
+            card.appendChild(left);
+            card.appendChild(badge);
+            listEl.appendChild(card);
+          });
+        }
+
+        if (showNotice) {
+          window.showToast('success', 'Data Diperbarui', `Rekap absensi ${data.kelas.nama_kelas} disinkronkan dengan database.`);
+        }
+      }
+
+      await loadRekap(false);
+      document.getElementById('refresh-rekap-btn').addEventListener('click', () => loadRekap(true));
+    })();
+  </script>
+</body>
+</html>

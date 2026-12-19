@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Rekap Kehadiran — TRACELY</title>
+  <link rel="stylesheet" href="/assets/styles.css" />
+</head>
+<body>
+  <div class="gps-mint-glow" style="top: 58%; opacity: 0.55;"></div>
+
+  <header class="tracely-navbar">
+    <div class="tracely-nav-left">
+      <a href="/riwayat-absensi?role=siswa" id="back-calendar-btn" class="nav-icon-btn" aria-label="Kembali ke Kalender">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+          <polyline points="15 18 9 12 15 6" />
+        </svg>
+      </a>
+      <a href="/dashboard-siswa" id="brand-link" class="tracely-brand">
+        <span class="tracely-logo-box">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5a2.5 2.5 0 1 1 0-5 2.5 2.5 0 0 1 0 5z"/>
+          </svg>
+        </span>
+        <span class="tracely-brand-text">TRACELY</span>
+      </a>
+    </div>
+  </header>
+
+  <main class="rekap-kehadiran-stage">
+    <h1 class="rekap-kehadiran-title">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#be123c" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+        <rect x="3" y="4" width="18" height="18" rx="2" />
+        <line x1="16" y1="2" x2="16" y2="6" />
+        <line x1="8" y1="2" x2="8" y2="6" />
+        <line x1="3" y1="10" x2="21" y2="10" />
+      </svg>
+      <span id="rekap-title-text">Rekap Kehadiran Siswa</span>
+    </h1>
+
+    <section class="rekap-table-card">
+      <div class="rekap-table-head">
+        <div>TANGGAL PRESENSI</div>
+        <div>LOKASI &amp; GEOFENCE GPS</div>
+        <div>STATUS KEHADIRAN</div>
+      </div>
+
+      <div id="rekap-rows-container">
+        <div style="padding: 28px; text-align: center; color: #71717a;">Memuat riwayat presensi dari database...</div>
+      </div>
+    </section>
+  </main>
+
+  <script src="/assets/app.js"></script>
+  <script>
+    (async function () {
+      const params = new URLSearchParams(window.location.search);
+      const role = params.get('role') === 'guru' ? 'guru' : 'siswa';
+      const dashHref = role === 'guru' ? '/dashboard-guru' : '/dashboard-siswa';
+
+      document.getElementById('back-calendar-btn').href = `/riwayat-absensi?role=${encodeURIComponent(role)}`;
+      document.getElementById('brand-link').href = dashHref;
+      if (role === 'guru') {
+        document.getElementById('rekap-title-text').textContent = 'Rekap Kehadiran Guru';
+      }
+
+      const res = await fetch(`/api/riwayat-absensi/${role}`, { cache: 'no-store' });
+      if (res.status === 401) {
+        window.location.href = `/login?role=${role}`;
+        return;
+      }
+
+      const data = await res.json();
+      const container = document.getElementById('rekap-rows-container');
+      const items = (data && data.items) || [];
+
+      if (items.length === 0) {
+        container.innerHTML = `<div style="padding: 32px; text-align: center; color: #71717a;">Belum ada riwayat absensi yang tersimpan di database.</div>`;
+        return;
+      }
+
+      container.innerHTML = '';
+      items.forEach((row) => {
+        const a = document.createElement('a');
+        a.href = `/rincian-kehadiran?role=${encodeURIComponent(role)}&id=${encodeURIComponent(row.id)}&from=rekap`;
+        a.className = 'rekap-table-row';
+
+        const isLateOrIzin =
+          row.status !== 'hadir' || /terlambat|telat|izin/i.test(String(row.keterangan || ''));
+        const badgeText =
+          row.status === 'hadir'
+            ? `HADIR / ${(row.keterangan || 'TEPAT WAKTU').toUpperCase()}`
+            : String(row.status).toUpperCase();
+
+        a.innerHTML = `
+          <div class="rekap-col-date">
+            <span class="rekap-date-icon">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="3" y="4" width="18" height="18" rx="2" />
+                <line x1="16" y1="2" x2="16" y2="6" />
+                <line x1="8" y1="2" x2="8" y2="6" />
+                <line x1="3" y1="10" x2="21" y2="10" />
+              </svg>
+            </span>
+            <div>
+              <div class="rekap-date-main"></div>
+              <div class="rekap-date-sub"></div>
+            </div>
+          </div>
+
+          <div>
+            <div class="rekap-loc-main">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#15803d" stroke-width="2.2">
+                <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z" />
+                <circle cx="12" cy="10" r="3" />
+              </svg>
+              <span class="loc-name-text"></span>
+            </div>
+            <div class="rekap-loc-sub"></div>
+          </div>
+
+          <div>
+            <span class="${isLateOrIzin ? 'pill-status-telat-rose' : 'pill-status-hadir-mint'}">
+              <span>&bull;</span>
+              <span class="status-badge-text"></span>
+            </span>
+          </div>
+        `;
+
+        a.querySelector('.rekap-date-main').textContent = row.tanggal;
+        a.querySelector('.rekap-date-sub').textContent = `${row.tanggal_slash_full} • ${row.jam_wib}`;
+        a.querySelector('.loc-name-text').textContent = row.lokasi;
+        a.querySelector('.rekap-loc-sub').textContent = `Radius: ${row.jarak_meter} meter (Di dalam zona)`;
+        a.querySelector('.status-badge-text').textContent = badgeText;
+
+        container.appendChild(a);
+      });
+    })();
+  </script>
+</body>
+</html>

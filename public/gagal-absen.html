@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Gagal Absen — TRACELY</title>
+  <link rel="stylesheet" href="/assets/styles.css" />
+</head>
+<body>
+  <div class="status-radial-glow" style="background: rgba(244, 63, 94, 0.24);"></div>
+
+  <main class="status-center-page">
+    <div class="status-content" style="max-width: 520px;">
+      <div class="concentric-fail-outer" aria-hidden="true">
+        <div class="concentric-fail-mid">
+          <div class="concentric-fail-core">
+            <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+              <line x1="18" y1="6" x2="6" y2="18" />
+              <line x1="6" y1="6" x2="18" y2="18" />
+            </svg>
+          </div>
+        </div>
+      </div>
+
+      <div class="presensi-gagal-pill">&bull; PRESENSI GAGAL</div>
+
+      <h1 class="status-title" style="margin-bottom: 10px;">Gagal Absen</h1>
+
+      <p class="status-subtitle" id="gagal-msg" style="max-width: 440px; margin-bottom: 18px;">
+        Lokasi Anda berada di luar radius area SMAN 1 Dayeuhkolot atau sinyal GPS tidak akurat. Silakan periksa kembali lokasi Anda.
+      </p>
+
+      <div class="gagal-info-pill">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#be123c" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7z" />
+          <line x1="2" y1="2" x2="22" y2="22" />
+        </svg>
+        <span id="gagal-tanggal">-</span>
+        <span style="color:#be123c;">&bull;</span>
+        <span id="gagal-jam">-</span>
+        <span style="color:#be123c;">&bull;</span>
+        <span>Di luar area SMAN 1 DAYEUHKOLOT</span>
+      </div>
+
+      <a id="coba-lagi-btn" href="/lokasi-anda?role=siswa" class="btn-pill-retry">
+        <span>Coba Lagi</span>
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+          <line x1="5" y1="12" x2="19" y2="12" />
+          <polyline points="12 5 19 12 12 19" />
+        </svg>
+      </a>
+    </div>
+  </main>
+
+  <script>
+    (function () {
+      const params = new URLSearchParams(window.location.search);
+      const role = params.get('role') === 'guru' ? 'guru' : 'siswa';
+      const jarak = params.get('jarak');
+      const customMsg = params.get('msg');
+
+      document.getElementById('coba-lagi-btn').href = `/lokasi-anda?role=${encodeURIComponent(role)}`;
+
+      if (jarak && !Number.isNaN(Number(jarak))) {
+        document.getElementById('gagal-msg').textContent =
+          `Lokasi Anda berada ${jarak} meter di luar radius area SMAN 1 Dayeuhkolot (maksimal 50 meter) atau sinyal GPS tidak akurat. Silakan periksa kembali lokasi Anda.`;
+      } else if (customMsg) {
+        document.getElementById('gagal-msg').textContent = customMsg;
+      }
+
+      const now = new Date();
+      const days = ['Minggu', 'Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu'];
+      const months = [
+        'Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni',
+        'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember',
+      ];
+      const pad = (n) => String(n).padStart(2, '0');
+      document.getElementById('gagal-tanggal').textContent =
+        `${days[now.getDay()]}, ${now.getDate()} ${months[now.getMonth()]} ${now.getFullYear()}`;
+      document.getElementById('gagal-jam').textContent =
+        `${pad(now.getHours())}:${pad(now.getMinutes())}:${pad(now.getSeconds())} WIB`;
+    })();
+  </script>
+</body>
+</html>

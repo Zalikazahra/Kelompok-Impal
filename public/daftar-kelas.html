@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Daftar Kelas — TRACELY</title>
+  <link rel="stylesheet" href="/assets/styles.css" />
+</head>
+<body>
+  <div class="status-radial-glow" style="width: 680px; height: 460px; background: rgba(244, 63, 94, 0.22);"></div>
+
+  <header class="clean-topbar-pink">
+    <div class="clean-topbar-left">
+      <a href="/dashboard-guru" class="circle-back-btn" aria-label="Kembali ke Dashboard Guru">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+          <line x1="19" y1="12" x2="5" y2="12" />
+          <polyline points="12 19 5 12 12 5" />
+        </svg>
+      </a>
+      <h1 class="page-title-lg">Kelas Binaan Wali Kelas</h1>
+    </div>
+
+    <span style="font-size: 12.5px; font-weight: 700; color: #71717a;">SMAN 1 Dayeuhkolot</span>
+  </header>
+
+  <main class="kelas-stage">
+    <div id="kelas-alert" class="alert-box"></div>
+
+    <div class="kelas-list" id="kelas-list">
+      <div class="kelas-card" style="justify-content:center;color:#71717a;">Memuat daftar kelas...</div>
+    </div>
+
+    <div class="kelas-actions-bottom" style="display:none;">
+      <button type="button" class="btn-tambah-kelas" id="open-add-kelas-btn">
+        <span>+ Tambah Kelas</span>
+      </button>
+    </div>
+  </main>
+
+  <!-- Modal Tambah Kelas -->
+  <div class="modal-overlay" id="add-kelas-modal" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+    <div class="modal-card">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:16px;">
+        <h2 id="modal-title" style="font-size:18px;font-weight:800;color:#18181b;">Tambah Kelas Baru</h2>
+        <button type="button" class="sidebar-close-btn" id="close-modal-btn" aria-label="Tutup">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round">
+            <line x1="18" y1="6" x2="6" y2="18" />
+            <line x1="6" y1="6" x2="18" y2="18" />
+          </svg>
+        </button>
+      </div>
+
+      <div id="modal-alert" class="alert-box"></div>
+
+      <form id="add-kelas-form" novalidate>
+        <div class="field-group">
+          <label class="field-label" for="nama-kelas-input">Nama Kelas</label>
+          <div class="input-box no-left-icon">
+            <input id="nama-kelas-input" type="text" placeholder="Contoh: 11 MIPA 2" required />
+          </div>
+        </div>
+
+        <div class="field-group">
+          <label class="field-label" for="jumlah-siswa-input">Jumlah Siswa</label>
+          <div class="input-box no-left-icon">
+            <input id="jumlah-siswa-input" type="number" min="1" max="100" value="32" required />
+          </div>
+        </div>
+
+        <button type="submit" class="btn-primary" id="save-kelas-btn">
+          <span>Simpan Kelas</span>
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <script src="/assets/app.js"></script>
+  <script>
+    (async function () {
+      function iconFor(ikon) {
+        if (ikon === 'sigma') {
+          return `<span style="font-size:19px;font-weight:800;">&Sigma;</span>`;
+        }
+        if (ikon === 'calc') {
+          return `<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="2" width="16" height="20" rx="2"/><line x1="8" y1="6" x2="16" y2="6"/><line x1="8" y1="10" x2="8" y2="10.01"/><line x1="12" y1="10" x2="12" y2="10.01"/><line x1="16" y1="10" x2="16" y2="10.01"/><line x1="8" y1="14" x2="8" y2="14.01"/><line x1="12" y1="14" x2="12" y2="14.01"/><line x1="16" y1="14" x2="16" y2="14.01"/><line x1="8" y1="18" x2="16" y2="18"/></svg>`;
+        }
+        return `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M22 10v6M2 10l10-5 10 5-10 5z"/><path d="M6 12v5c3 3 9 3 12 0v-5"/></svg>`;
+      }
+
+      async function loadKelas() {
+        const res = await fetch('/api/kelas', { cache: 'no-store' });
+        if (res.status === 401) {
+          window.location.href = '/login?role=guru';
+          return;
+        }
+        const data = await res.json();
+        const listEl = document.getElementById('kelas-list');
+
+        if (!res.ok || !data.success) {
+          listEl.innerHTML = `<div class="kelas-card" style="justify-content:center;color:#b91c1c;">Gagal memuat daftar kelas.</div>`;
+          return;
+        }
+
+        listEl.innerHTML = '';
+        data.kelas.forEach((k) => {
+          const card = document.createElement('a');
+          card.href = `/rekap-absensi?kelas_id=${encodeURIComponent(k.id)}`;
+          card.className = 'kelas-card';
+          card.innerHTML = `
+            <span class="kelas-card-left">
+              <span class="kelas-icon-tile">${iconFor(k.ikon)}</span>
+              <span>
+                <div class="kelas-name"></div>
+                <div class="kelas-meta">${k.jumlah_siswa} Siswa &bull; Kehadiran: <strong>${k.persentase}%</strong></div>
+              </span>
+            </span>
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#9ca3af" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <polyline points="9 18 15 12 9 6" />
+            </svg>
+          `;
+          card.querySelector('.kelas-name').textContent = k.nama_kelas;
+          listEl.appendChild(card);
+        });
+      }
+
+      await loadKelas();
+
+      const modal = document.getElementById('add-kelas-modal');
+      const modalAlert = document.getElementById('modal-alert');
+      document.getElementById('open-add-kelas-btn').addEventListener('click', () => {
+        modalAlert.className = 'alert-box';
+        modal.classList.add('open');
+        document.getElementById('nama-kelas-input').focus();
+      });
+      document.getElementById('close-modal-btn').addEventListener('click', () => {
+        modal.classList.remove('open');
+      });
+      modal.addEventListener('click', (e) => {
+        if (e.target === modal) modal.classList.remove('open');
+      });
+
+      document.getElementById('add-kelas-form').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        modalAlert.className = 'alert-box';
+        const nama_kelas = document.getElementById('nama-kelas-input').value.trim();
+        const jumlah_siswa = Number(document.getElementById('jumlah-siswa-input').value);
+
+        const res = await fetch('/api/kelas', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ nama_kelas, jumlah_siswa, ikon: 'cap' }),
+        });
+        const data = await res.json();
+
+        if (!res.ok || !data.success) {
+          modalAlert.className = 'alert-box show error';
+          modalAlert.textContent = data.message || 'Gagal menambahkan kelas.';
+          return;
+        }
+
+        modal.classList.remove('open');
+        document.getElementById('nama-kelas-input').value = '';
+        window.showToast('success', 'Kelas Ditambahkan', `${data.kelas.nama_kelas} berhasil disimpan.`);
+        await loadKelas();
+      });
+    })();
+  </script>
+</body>
+</html>

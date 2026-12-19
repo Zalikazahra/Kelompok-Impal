@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Login — Sistem Absensi Berbasis GPS</title>
+  <link rel="stylesheet" href="/assets/styles.css" />
+</head>
+<body>
+  <div class="ambient-bg">
+    <div class="ambient-blob blob-blue"></div>
+    <div class="ambient-blob blob-mint"></div>
+  </div>
+
+  <main class="page-shell">
+    <div class="split-layout">
+      <!-- Kolom Kiri -->
+      <section class="hero-col">
+        <div class="hero-pill">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg>
+          Presensi Digital Akurat &amp; Real-Time
+        </div>
+        <h1 class="hero-title">
+          Sistem Absensi Berbasis<br />
+          <span class="text-crimson">GPS</span> &amp; Validasi <span class="text-berry">Geofence</span>
+        </h1>
+        <p class="hero-desc">
+          Pantau presensi siswa dan guru tanpa celah manipulasi lokasi (anti fake GPS), praktis, transparan, dan rekap otomatis dalam satu dashboard terintegrasi.
+        </p>
+      </section>
+
+      <!-- Kolom Kanan (Login) -->
+      <section class="auth-col">
+        <div class="login-wrapper">
+          <div class="icon-circle-top">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor">
+              <path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5a2.5 2.5 0 1 1 0-5 2.5 2.5 0 0 1 0 5z"/>
+            </svg>
+          </div>
+
+          <h2 class="login-heading">Sistem Absensi Berbasis GPS</h2>
+
+          <!-- Pilihan Tab Siswa dan Guru -->
+          <div class="role-tabs" role="tablist" aria-label="Pilih Role Login">
+            <button type="button" class="role-tab active" data-role="siswa" id="tab-siswa">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
+                <path d="M12 3L1 9l11 6 9-4.91V17h2V9L12 3zm-7 9.18V16c0 2.21 3.13 4 7 4s7-1.79 7-4v-3.82l-7 3.82-7-3.82z"/>
+              </svg>
+              Siswa
+            </button>
+            <button type="button" class="role-tab" data-role="guru" id="tab-guru">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="2" y="7" width="20" height="14" rx="2" ry="2"/>
+                <path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/>
+              </svg>
+              Guru
+            </button>
+          </div>
+
+          <div id="login-alert" class="alert-box"></div>
+
+          <form id="login-form" novalidate>
+            <div class="field-group">
+              <label class="field-label" for="identifier">Email / Username</label>
+              <div class="input-box">
+                <span class="input-icon-left">
+                  <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/>
+                    <circle cx="12" cy="7" r="4"/>
+                  </svg>
+                </span>
+                <input
+                  id="identifier"
+                  name="identifier"
+                  type="text"
+                  placeholder="Alvi Muham atau alvi.siswa@email.com"
+                  autocomplete="username"
+                  required
+                />
+              </div>
+            </div>
+
+            <div class="field-group">
+              <label class="field-label" for="password">Password</label>
+              <div class="input-box has-right-icon">
+                <span class="input-icon-left">
+                  <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <rect x="3" y="11" width="18" height="11" rx="2" ry="2"/>
+                    <path d="M7 11V7a5 5 0 0 1 10 0v4"/>
+                  </svg>
+                </span>
+                <input
+                  id="password"
+                  name="password"
+                  type="password"
+                  placeholder="••••••••••••"
+                  autocomplete="current-password"
+                  required
+                />
+                <button type="button" class="eye-toggle" id="toggle-password" aria-label="Lihat password"></button>
+              </div>
+            </div>
+
+            <div class="field-group" id="guru-kelas-group" style="display:none;">
+              <label class="field-label">Pilih Kelas Wali Kelas (Wajib 1 Kelas)</label>
+              <div class="kelas-pill-grid" id="login-kelas-grid" role="radiogroup" aria-label="Pilih Kelas Wali Kelas"></div>
+              <div class="email-hint" style="margin-top:6px;">
+                Wali kelas SMAN 1 Dayeuhkolot hanya memegang 1 kelas (10 A, 10 B, 10 C, atau 10 D).
+              </div>
+            </div>
+
+            <div class="row-right">
+              <button type="button" class="link-crimson" id="forgot-password-btn">Lupa Kata Sandi?</button>
+            </div>
+
+            <button type="submit" class="btn-primary" id="login-submit-btn">
+              <span>Masuk ke Dashboard</span>
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+                <line x1="5" y1="12" x2="19" y2="12"/>
+                <polyline points="12 5 19 12 12 19"/>
+              </svg>
+            </button>
+          </form>
+
+          <div class="footer-link-center">
+            <a href="/register">Belum terdaftar atau lupa akun?</a>
+          </div>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <script src="/assets/app.js"></script>
+  <script>
+    (async function () {
+      let selectedRole = 'siswa';
+      let selectedGuruKelasId = null;
+      const tabSiswa = document.getElementById('tab-siswa');
+      const tabGuru = document.getElementById('tab-guru');
+      const guruKelasGroup = document.getElementById('guru-kelas-group');
+      const loginKelasGrid = document.getElementById('login-kelas-grid');
+      const identifierInput = document.getElementById('identifier');
+      const passwordInput = document.getElementById('password');
+      const alertBox = document.getElementById('login-alert');
+      const submitBtn = document.getElementById('login-submit-btn');
+
+      window.bindPasswordToggle('toggle-password', 'password');
+
+      let kelasOptions = [
+        { id: 1, nama_kelas: '10 A' },
+        { id: 2, nama_kelas: '10 B' },
+        { id: 3, nama_kelas: '10 C' },
+        { id: 4, nama_kelas: '10 D' },
+      ];
+      try {
+        const kRes = await fetch('/api/kelas-options', { cache: 'no-store' });
+        if (kRes.ok) {
+          const kData = await kRes.json();
+          if (Array.isArray(kData.kelas) && kData.kelas.length > 0) {
+            kelasOptions = kData.kelas;
+          }
+        }
+      } catch {}
+
+      function renderLoginKelasButtons() {
+        loginKelasGrid.innerHTML = '';
+        kelasOptions.forEach((k) => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = `kelas-pill-btn ${selectedGuruKelasId === k.id ? 'active' : ''}`;
+          btn.textContent = k.nama_kelas;
+          btn.addEventListener('click', () => {
+            selectedGuruKelasId = k.id;
+            alertBox.className = 'alert-box';
+            renderLoginKelasButtons();
+          });
+          loginKelasGrid.appendChild(btn);
+        });
+      }
+      renderLoginKelasButtons();
+
+      function setRole(role) {
+        selectedRole = role === 'guru' ? 'guru' : 'siswa';
+        tabSiswa.classList.toggle('active', selectedRole === 'siswa');
+        tabGuru.classList.toggle('active', selectedRole === 'guru');
+        guruKelasGroup.style.display = selectedRole === 'guru' ? 'block' : 'none';
+        identifierInput.placeholder =
+          selectedRole === 'siswa'
+            ? 'Alvi Muham atau alvi.siswa@email.com'
+            : 'Helfi Hanore atau Helfi.guru@email.com';
+      }
+
+      const params = new URLSearchParams(window.location.search);
+      if (params.get('role') === 'guru') {
+        setRole('guru');
+      }
+
+      tabSiswa.addEventListener('click', () => setRole('siswa'));
+      tabGuru.addEventListener('click', () => setRole('guru'));
+
+      document.getElementById('forgot-password-btn').addEventListener('click', () => {
+        window.showToast('error', 'Butuh Akses Akun?', 'Silakan daftar ulang atau hubungi admin sekolah melalui halaman Membuat Akun.');
+      });
+
+      function showAlert(type, htmlContent) {
+        alertBox.className = `alert-box show ${type}`;
+        alertBox.innerHTML = htmlContent;
+      }
+
+      document.getElementById('login-form').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        alertBox.className = 'alert-box';
+
+        const identifier = identifierInput.value.trim();
+        const password = passwordInput.value;
+
+        if (!identifier || !password) {
+          const msg = 'Email/Username dan Password wajib diisi.';
+          showAlert('error', msg);
+          window.showToast('error', 'Login Gagal', msg);
+          return;
+        }
+
+        if (selectedRole === 'guru' && !selectedGuruKelasId) {
+          const msg = 'Guru (Wali Kelas) wajib memilih 1 kelas (10 A, 10 B, 10 C, atau 10 D) sebelum masuk.';
+          showAlert('error', msg);
+          window.showToast('error', 'Pilih Kelas Wali Kelas', msg);
+          return;
+        }
+
+        submitBtn.disabled = true;
+        submitBtn.querySelector('span').textContent = 'Memproses...';
+
+        try {
+          const res = await fetch('/api/login', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              identifier,
+              password,
+              role: selectedRole,
+              ...(selectedRole === 'guru' ? { kelas_id: selectedGuruKelasId } : {}),
+            }),
+          });
+
+          const data = await res.json();
+
+          if (!res.ok || !data.success) {
+            if (data.code === 'WRONG_CLASS' || res.status === 400) {
+              const errMsg = data.message || 'Kelas yang dipilih tidak sesuai dengan kelas wali kelas Anda.';
+              showAlert('error', errMsg);
+              window.showToast('error', 'Kelas Tidak Sesuai', errMsg);
+              submitBtn.disabled = false;
+              submitBtn.querySelector('span').textContent = 'Masuk ke Dashboard';
+              return;
+            }
+            const failParams = new URLSearchParams({
+              role: selectedRole,
+              msg: data.message || 'Kredensial atau posisi GPS Anda belum sesuai. Silakan coba kembali.',
+            });
+            if (data.code === 'UNVERIFIED' && data.email) {
+              sessionStorage.setItem('pending_otp_email', data.email);
+              failParams.set('code', 'UNVERIFIED');
+              failParams.set('email', data.email);
+            }
+            window.location.href = `/login-failed?${failParams.toString()}`;
+            return;
+          }
+
+          window.location.href = `/login-success?role=${encodeURIComponent(data.user.role || selectedRole)}`;
+        } catch (err) {
+          const msg = 'Tidak dapat terhubung ke server.';
+          showAlert('error', msg);
+          window.showToast('error', 'Login Gagal', msg);
+          submitBtn.disabled = false;
+          submitBtn.querySelector('span').textContent = 'Masuk ke Dashboard';
+        }
+      });
+    })();
+  </script>
+</body>
+</html>

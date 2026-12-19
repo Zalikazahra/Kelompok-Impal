@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Login Berhasil — TRACELY</title>
+  <link rel="stylesheet" href="/assets/styles.css" />
+</head>
+<body>
+  <div class="status-radial-glow"></div>
+
+  <main class="status-center-page">
+    <div class="status-content">
+      <div class="status-icon-success" aria-hidden="true">
+        <svg width="46" height="46" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round">
+          <polyline points="20 6 9 17 4 12" />
+        </svg>
+      </div>
+
+      <div class="status-heading-row">
+        <span class="status-heading-dot" aria-hidden="true"></span>
+        <h1 class="status-title">Login Berhasil!</h1>
+      </div>
+
+      <p class="status-subtitle">
+        Sesi akun Anda berhasil diverifikasi.<br />
+        Selamat<br />
+        datang kembali.
+      </p>
+
+      <a id="go-dashboard-btn" href="/dashboard-siswa" class="btn-status-cta">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+          <line x1="5" y1="12" x2="19" y2="12" />
+          <polyline points="12 5 19 12 12 19" />
+        </svg>
+        <span id="btn-label">Masuk ke Dashboard</span>
+      </a>
+    </div>
+  </main>
+
+  <script>
+    (function () {
+      const params = new URLSearchParams(window.location.search);
+      const role = params.get('role') === 'guru' ? 'guru' : 'siswa';
+      const target = role === 'guru' ? '/dashboard-guru' : '/dashboard-siswa';
+
+      const btn = document.getElementById('go-dashboard-btn');
+      btn.href = target;
+      document.getElementById('btn-label').textContent =
+        role === 'guru' ? 'Masuk ke Dashboard Guru' : 'Masuk ke Dashboard Siswa';
+
+      setTimeout(() => {
+        window.location.href = target;
+      }, 1600);
+    })();
+  </script>
+</body>
+</html>

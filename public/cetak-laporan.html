@@ -1,0 +1,723 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Cetak Laporan — TRACELY</title>
+  <link rel="stylesheet" href="/assets/styles.css" />
+</head>
+<body>
+  <header class="laporan-topbar">
+    <a href="/laporan-kehadiran" class="circle-back-btn" aria-label="Kembali ke Laporan Kehadiran">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+        <line x1="19" y1="12" x2="5" y2="12" />
+        <polyline points="12 19 5 12 12 5" />
+      </svg>
+    </a>
+    <h1 class="page-title-lg">Cetak Laporan</h1>
+  </header>
+
+  <main class="laporan-stage">
+    <!-- Banner Notifikasi Atas (FILE BERHASIL DIUNDUH) -->
+    <div id="download-top-banner" class="download-top-banner" role="status" aria-live="polite">
+      <div class="download-banner-left">
+        <div class="download-banner-icon">
+          <div class="download-banner-icon-core">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+              <polyline points="20 6 9 17 4 12" />
+            </svg>
+          </div>
+        </div>
+        <div style="min-width:0;">
+          <div class="download-banner-title-row">
+            <span class="download-banner-title">FILE BERHASIL DIUNDUH</span>
+            <span class="download-banner-badge">Tersimpan</span>
+          </div>
+          <div class="download-banner-sub" id="download-banner-sub"></div>
+        </div>
+      </div>
+
+      <div class="download-banner-actions">
+        <button type="button" class="btn-buka-file" id="btn-buka-file">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#be123c" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z" />
+            <circle cx="12" cy="12" r="3" />
+          </svg>
+          <span>Buka File</span>
+        </button>
+        <button type="button" class="download-banner-close" id="download-banner-close" aria-label="Tutup notifikasi">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round">
+            <line x1="18" y1="6" x2="6" y2="18" />
+            <line x1="6" y1="6" x2="18" y2="18" />
+          </svg>
+        </button>
+      </div>
+    </div>
+
+    <section class="cetak-panel-card">
+      <!-- 1. FORMAT LAPORAN -->
+      <div class="cetak-sec-head">
+        <div class="cetak-sec-title-wrap">
+          <span class="cetak-accent-bar"></span>
+          <span class="cetak-sec-title">FORMAT LAPORAN</span>
+        </div>
+        <span class="cetak-sec-hint">Pilih format unduhan utama</span>
+      </div>
+
+      <div class="format-grid">
+        <button type="button" class="format-option-card active" data-format="pdf" id="fmt-pdf-btn">
+          <div class="format-option-left">
+            <div class="format-icon-box">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
+                <polyline points="14 2 14 8 20 8" />
+                <path d="M9 15h6" />
+                <path d="M9 11h3" />
+              </svg>
+            </div>
+            <div>
+              <div class="format-title-line">
+                <span class="format-name">Dokumen PDF</span>
+                <span class="format-badge">A4 SIAP CETAK</span>
+              </div>
+              <div class="format-desc">Tampilan rekap resmi dengan kop sekolah &amp; barcode verifikasi</div>
+            </div>
+          </div>
+          <span class="format-check-dot">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+              <polyline points="20 6 9 17 4 12" />
+            </svg>
+          </span>
+        </button>
+
+        <button type="button" class="format-option-card" data-format="xlsx" id="fmt-xlsx-btn">
+          <div class="format-option-left">
+            <div class="format-icon-box">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="3" y="3" width="18" height="18" rx="2" />
+                <line x1="3" y1="9" x2="21" y2="9" />
+                <line x1="3" y1="15" x2="21" y2="15" />
+                <line x1="9" y1="3" x2="9" y2="21" />
+                <line x1="15" y1="3" x2="15" y2="21" />
+              </svg>
+            </div>
+            <div>
+              <div class="format-title-line">
+                <span class="format-name">Excel Sheet</span>
+                <span class="format-badge">.XLSX</span>
+              </div>
+              <div class="format-desc">Format tabel terstruktur untuk olah data mandiri dan rumus</div>
+            </div>
+          </div>
+          <span class="format-check-dot">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+              <polyline points="20 6 9 17 4 12" />
+            </svg>
+          </span>
+        </button>
+      </div>
+
+      <!-- 2. RENTANG WAKTU -->
+      <div class="cetak-sec-head">
+        <div class="cetak-sec-title-wrap">
+          <span class="cetak-accent-bar"></span>
+          <span class="cetak-sec-title">RENTANG WAKTU</span>
+        </div>
+        <span class="cetak-sec-hint">Zona Waktu: WIB (GMT+7)</span>
+      </div>
+
+      <div class="date-range-grid">
+        <div>
+          <label class="date-field-label" for="dari-tanggal">Dari Tanggal</label>
+          <div class="date-input-card">
+            <div class="date-input-left">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#52525b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="3" y="4" width="18" height="18" rx="2" />
+                <line x1="16" y1="2" x2="16" y2="6" />
+                <line x1="8" y1="2" x2="8" y2="6" />
+                <line x1="3" y1="10" x2="21" y2="10" />
+              </svg>
+              <input type="date" id="dari-tanggal" class="date-native-input" />
+            </div>
+            <button type="button" class="date-ubah-btn" data-target="dari-tanggal">UBAH</button>
+          </div>
+        </div>
+
+        <div>
+          <label class="date-field-label" for="sampai-tanggal">Sampai Tanggal</label>
+          <div class="date-input-card">
+            <div class="date-input-left">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#52525b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="3" y="4" width="18" height="18" rx="2" />
+                <line x1="16" y1="2" x2="16" y2="6" />
+                <line x1="8" y1="2" x2="8" y2="6" />
+                <line x1="3" y1="10" x2="21" y2="10" />
+              </svg>
+              <input type="date" id="sampai-tanggal" class="date-native-input" />
+            </div>
+            <button type="button" class="date-ubah-btn" data-target="sampai-tanggal">UBAH</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- 3. FILTER DATA -->
+      <div class="cetak-sec-head">
+        <div class="cetak-sec-title-wrap">
+          <span class="cetak-accent-bar"></span>
+          <span class="cetak-sec-title">FILTER DATA</span>
+        </div>
+        <span class="cetak-sec-hint">Tentukan cakupan data sasaran</span>
+      </div>
+
+      <div class="filter-pills-row" role="radiogroup" aria-label="Filter Data Laporan">
+        <button type="button" class="filter-pill-btn" data-filter="sekolah" id="filter-sekolah-btn">
+          <span>Seluruh Sekolah</span>
+        </button>
+        <button type="button" class="filter-pill-btn" data-filter="jenjang" id="filter-jenjang-btn">
+          <span>Per Jenjang</span>
+        </button>
+        <button type="button" class="filter-pill-btn active" data-filter="kelas" id="filter-kelas-btn">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" class="filter-check-svg">
+            <polyline points="20 6 9 17 4 12" />
+          </svg>
+          <span>Per Kelas</span>
+        </button>
+      </div>
+
+      <div class="filter-info-bar">
+        <div class="filter-info-left">
+          <div class="filter-info-icon">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2" />
+              <circle cx="9" cy="7" r="4" />
+              <path d="M23 21v-2a4 4 0 0 0-3-3.87" />
+              <path d="M16 3.13a4 4 0 0 1 0 7.75" />
+            </svg>
+          </div>
+          <div>
+            <div class="filter-info-title" id="filter-info-title">Memuat kelas aktif...</div>
+            <div class="filter-info-sub" id="filter-info-sub">Memuat data geofence SMAN 1 Dayeuhkolot...</div>
+          </div>
+        </div>
+        <button type="button" class="btn-ganti-filter" id="btn-ganti-scope">Ganti Kelas</button>
+      </div>
+
+      <!-- 4. Kirim Salinan ke Email -->
+      <div class="email-copy-card">
+        <div class="email-copy-head">
+          <div class="email-copy-title-wrap">
+            <span class="email-at-badge">@</span>
+            <span>Kirim Salinan ke Email</span>
+          </div>
+          <button type="button" class="switch-toggle on" id="email-toggle-btn" role="switch" aria-checked="true" aria-label="Aktifkan kirim salinan ke email">
+            <span class="switch-knob"></span>
+          </button>
+        </div>
+
+        <div class="email-input-row" id="email-input-row">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#52525b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z" />
+            <polyline points="22,6 12,13 2,6" />
+          </svg>
+          <input type="email" id="email-salinan-input" placeholder="email.guru@email.com" />
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#15803d" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="9" />
+            <polyline points="9 12 11 14 15 10" />
+          </svg>
+        </div>
+
+        <div class="email-auto-note">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="10" />
+            <line x1="12" y1="16" x2="12" y2="12" />
+            <line x1="12" y1="8" x2="12.01" y2="8" />
+          </svg>
+          <span>*Laporan akan dikirimkan secara otomatis setelah proses unduhan selesai.</span>
+        </div>
+      </div>
+
+      <!-- 5. Footer & Tombol Unduh Laporan -->
+      <div class="cetak-footer-row">
+        <div class="sha-note">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#be123c" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
+            <polyline points="9 12 11 14 15 10" />
+          </svg>
+          <span>Enkripsi SHA-256 diterapkan pada metadata berkas.</span>
+        </div>
+
+        <button type="button" class="btn-unduh-laporan" id="btn-unduh-laporan">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+            <polyline points="7 10 12 15 17 10" />
+            <line x1="12" y1="15" x2="12" y2="3" />
+          </svg>
+          <span id="btn-unduh-text">Unduh Laporan</span>
+        </button>
+      </div>
+    </section>
+  </main>
+
+  <!-- Modal Pilih Kelas / Jenjang -->
+  <div class="modal-overlay" id="scope-modal" role="dialog" aria-modal="true" aria-labelledby="scope-modal-title">
+    <div class="modal-card">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:16px;">
+        <h2 id="scope-modal-title" style="font-size:18px;font-weight:800;color:#18181b;">Pilih Kelas</h2>
+        <button type="button" class="sidebar-close-btn" id="close-scope-modal-btn" aria-label="Tutup">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round">
+            <line x1="18" y1="6" x2="6" y2="18" />
+            <line x1="6" y1="6" x2="18" y2="18" />
+          </svg>
+        </button>
+      </div>
+      <div class="scope-picker-list" id="scope-picker-list"></div>
+    </div>
+  </div>
+
+  <!-- Modal Preview Berkas Laporan -->
+  <div class="modal-overlay" id="preview-modal" role="dialog" aria-modal="true" aria-labelledby="preview-modal-title">
+    <div class="preview-modal-card">
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;">
+        <div>
+          <h2 id="preview-modal-title" style="font-size:17px;font-weight:800;color:#18181b;">Pratinjau Laporan</h2>
+          <div id="preview-modal-meta" style="font-size:12px;color:#71717a;margin-top:2px;">SMAN 1 Dayeuhkolot</div>
+        </div>
+        <button type="button" class="sidebar-close-btn" id="close-preview-modal-btn" aria-label="Tutup pratinjau">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round">
+            <line x1="18" y1="6" x2="6" y2="18" />
+            <line x1="6" y1="6" x2="18" y2="18" />
+          </svg>
+        </button>
+      </div>
+      <div id="preview-modal-body"></div>
+    </div>
+  </div>
+
+  <script src="/assets/app.js"></script>
+  <script>
+    (async function () {
+      const params = new URLSearchParams(window.location.search);
+      const initialFormat = params.get('format') === 'xlsx' ? 'xlsx' : 'pdf';
+      const initialDari = /^\d{4}-\d{2}-\d{2}$/.test(params.get('dari') || '') ? params.get('dari') : '';
+      const initialSampai = /^\d{4}-\d{2}-\d{2}$/.test(params.get('sampai') || '') ? params.get('sampai') : '';
+
+      const state = {
+        format: initialFormat,
+        filter: 'kelas',
+        selectedKelasId: null,
+        selectedJenjang: null,
+        sendEmail: true,
+        meta: null,
+      };
+
+      const checkSvg = `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" class="filter-check-svg"><polyline points="20 6 9 17 4 12" /></svg>`;
+
+      function applyFormatUI() {
+        document.querySelectorAll('.format-option-card').forEach((btn) => {
+          btn.classList.toggle('active', btn.dataset.format === state.format);
+        });
+      }
+
+      function applyFilterUI() {
+        document.querySelectorAll('.filter-pill-btn').forEach((btn) => {
+          const isActive = btn.dataset.filter === state.filter;
+          btn.classList.toggle('active', isActive);
+          const oldSvg = btn.querySelector('.filter-check-svg');
+          if (oldSvg) oldSvg.remove();
+          if (isActive) {
+            btn.insertAdjacentHTML('afterbegin', checkSvg);
+          }
+        });
+
+        if (!state.meta) return;
+        const schoolName = state.meta.sekolah.nama_lokasi || 'SMAN 1 Dayeuhkolot';
+        const titleEl = document.getElementById('filter-info-title');
+        const subEl = document.getElementById('filter-info-sub');
+        const gantiBtn = document.getElementById('btn-ganti-scope');
+
+        if (state.filter === 'kelas') {
+          const cls =
+            state.meta.kelas.find((k) => k.id === state.selectedKelasId) ||
+            state.meta.kelas[0] || { id: 1, nama_kelas: 'Kelas 10 - A', jumlah_siswa: 32 };
+          state.selectedKelasId = cls.id;
+          titleEl.textContent = `Kelas Aktif: ${cls.nama_kelas}`;
+          subEl.textContent = `Total ${cls.jumlah_siswa} Siswa terdaftar pada basis data geofence ${schoolName}`;
+          gantiBtn.style.display = 'inline-block';
+          gantiBtn.textContent = 'Ganti Kelas';
+        } else if (state.filter === 'jenjang') {
+          const jenj =
+            state.meta.jenjang_list.find((j) => j.jenjang === state.selectedJenjang) ||
+            state.meta.jenjang_list[0] || { jenjang: '10', label: 'Jenjang Kelas 10', total_siswa: 66, jumlah_kelas: 2 };
+          state.selectedJenjang = jenj.jenjang;
+          titleEl.textContent = `Jenjang Aktif: ${jenj.label}`;
+          subEl.textContent = `Total ${jenj.total_siswa} Siswa (${jenj.jumlah_kelas} kelas) terdaftar pada basis data geofence ${schoolName}`;
+          gantiBtn.style.display = 'inline-block';
+          gantiBtn.textContent = 'Ganti Jenjang';
+        } else {
+          titleEl.textContent = `Cakupan Aktif: Seluruh Sekolah (${schoolName})`;
+          subEl.textContent = `Total ${state.meta.sekolah.total_siswa} Siswa (${state.meta.sekolah.jumlah_kelas} kelas) terdaftar pada basis data geofence ${schoolName}`;
+          gantiBtn.style.display = 'none';
+        }
+      }
+
+      function applyEmailToggleUI() {
+        const btn = document.getElementById('email-toggle-btn');
+        const row = document.getElementById('email-input-row');
+        const input = document.getElementById('email-salinan-input');
+        btn.classList.toggle('on', state.sendEmail);
+        btn.setAttribute('aria-checked', state.sendEmail ? 'true' : 'false');
+        row.classList.toggle('disabled', !state.sendEmail);
+        input.disabled = !state.sendEmail;
+      }
+
+      // Bind format buttons
+      document.querySelectorAll('.format-option-card').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          state.format = btn.dataset.format;
+          applyFormatUI();
+        });
+      });
+
+      // Bind date UBAH buttons
+      document.querySelectorAll('.date-ubah-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const input = document.getElementById(btn.dataset.target);
+          if (!input) return;
+          if (typeof input.showPicker === 'function') {
+            try {
+              input.showPicker();
+              return;
+            } catch {}
+          }
+          input.focus();
+        });
+      });
+
+      // Bind filter pills
+      document.querySelectorAll('.filter-pill-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          state.filter = btn.dataset.filter;
+          applyFilterUI();
+        });
+      });
+
+      // Bind scope modal
+      const scopeModal = document.getElementById('scope-modal');
+      const scopeList = document.getElementById('scope-picker-list');
+      document.getElementById('btn-ganti-scope').addEventListener('click', () => {
+        if (!state.meta) return;
+        scopeList.innerHTML = '';
+
+        if (state.filter === 'kelas') {
+          document.getElementById('scope-modal-title').textContent = 'Pilih Kelas Sasaran';
+          state.meta.kelas.forEach((k) => {
+            const item = document.createElement('button');
+            item.type = 'button';
+            item.className = `scope-picker-item ${k.id === state.selectedKelasId ? 'selected' : ''}`;
+            item.innerHTML = `
+              <span style="font-weight:800;color:#18181b;"></span>
+              <span style="font-size:12px;color:#6b7280;font-weight:600;">${k.jumlah_siswa} Siswa</span>
+            `;
+            item.querySelector('span').textContent = k.nama_kelas;
+            item.addEventListener('click', () => {
+              state.selectedKelasId = k.id;
+              scopeModal.classList.remove('open');
+              applyFilterUI();
+            });
+            scopeList.appendChild(item);
+          });
+        } else if (state.filter === 'jenjang') {
+          document.getElementById('scope-modal-title').textContent = 'Pilih Jenjang Sasaran';
+          state.meta.jenjang_list.forEach((j) => {
+            const item = document.createElement('button');
+            item.type = 'button';
+            item.className = `scope-picker-item ${j.jenjang === state.selectedJenjang ? 'selected' : ''}`;
+            item.innerHTML = `
+              <span style="font-weight:800;color:#18181b;"></span>
+              <span style="font-size:12px;color:#6b7280;font-weight:600;">${j.total_siswa} Siswa &bull; ${j.jumlah_kelas} Kelas</span>
+            `;
+            item.querySelector('span').textContent = j.label;
+            item.addEventListener('click', () => {
+              state.selectedJenjang = j.jenjang;
+              scopeModal.classList.remove('open');
+              applyFilterUI();
+            });
+            scopeList.appendChild(item);
+          });
+        }
+
+        scopeModal.classList.add('open');
+      });
+
+      document.getElementById('close-scope-modal-btn').addEventListener('click', () => {
+        scopeModal.classList.remove('open');
+      });
+      scopeModal.addEventListener('click', (e) => {
+        if (e.target === scopeModal) scopeModal.classList.remove('open');
+      });
+
+      // Bind email toggle
+      document.getElementById('email-toggle-btn').addEventListener('click', () => {
+        state.sendEmail = !state.sendEmail;
+        applyEmailToggleUI();
+      });
+
+      // Banner close button & Buka File preview state
+      const bannerEl = document.getElementById('download-top-banner');
+      const previewModal = document.getElementById('preview-modal');
+      const previewBody = document.getElementById('preview-modal-body');
+      let lastDownloaded = null;
+
+      function formatSlashDate(iso) {
+        const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(iso || ''));
+        if (!m) return '';
+        return `${m[3]}/${m[2]}/${m[1]}`;
+      }
+
+      function formatBannerPeriode(dari, sampai) {
+        const d1 = formatSlashDate(dari);
+        const d2 = formatSlashDate(sampai);
+        if (d1 && d2) {
+          return d1 === d2 ? d1 : `${d1} - ${d2}`;
+        }
+        return d1 || d2 || 'Semua Periode';
+      }
+
+      function escapeHtml(text) {
+        const div = document.createElement('div');
+        div.textContent = text == null ? '' : String(text);
+        return div.innerHTML;
+      }
+
+      document.getElementById('download-banner-close').addEventListener('click', () => {
+        bannerEl.classList.remove('show');
+      });
+
+      document.getElementById('close-preview-modal-btn').addEventListener('click', () => {
+        previewModal.classList.remove('open');
+      });
+      previewModal.addEventListener('click', (e) => {
+        if (e.target === previewModal) previewModal.classList.remove('open');
+      });
+
+      window.addEventListener('beforeunload', () => {
+        if (lastDownloaded && lastDownloaded.blobUrl) {
+          URL.revokeObjectURL(lastDownloaded.blobUrl);
+        }
+      });
+
+      document.getElementById('btn-buka-file').addEventListener('click', async () => {
+        if (!lastDownloaded) return;
+
+        if (lastDownloaded.format === 'pdf' && lastDownloaded.blobUrl) {
+          const opened = window.open(lastDownloaded.blobUrl, '_blank', 'noopener');
+          if (opened) return;
+
+          document.getElementById('preview-modal-title').textContent = lastDownloaded.filename;
+          document.getElementById('preview-modal-meta').textContent =
+            'SMAN 1 Dayeuhkolot • Dokumen PDF Siap Cetak';
+          previewBody.innerHTML = `<iframe src="${lastDownloaded.blobUrl}" style="width:100%;height:62vh;border:1px solid #f0e2e5;border-radius:12px;"></iframe>`;
+          previewModal.classList.add('open');
+          return;
+        }
+
+        // Untuk .xlsx / .csv tampilkan pratinjau tabel laporan lengkap
+        try {
+          const res = await fetch(`/api/guru/cetak-laporan/download?${lastDownloaded.queryString}&preview=json`, {
+            cache: 'no-store',
+          });
+          const data = await res.json();
+          if (!res.ok || !data.success) {
+            window.showToast('error', 'Gagal Membuka', 'Pratinjau laporan tidak tersedia.');
+            return;
+          }
+          document.getElementById('preview-modal-title').textContent = data.filename || lastDownloaded.filename;
+          document.getElementById('preview-modal-meta').textContent =
+            `${data.schoolName || 'SMAN 1 Dayeuhkolot'} • ${data.filterLabel} • ${data.periodeLabel}`;
+
+          const rows = data.rows || [];
+          const rowsHtml =
+            rows.length === 0
+              ? `<tr><td colspan="7" style="text-align:center;color:#71717a;padding:22px;">Tidak ada data absensi pada periode dan filter ini.</td></tr>`
+              : rows
+                  .map(
+                    (r, i) => `
+                  <tr>
+                    <td>${i + 1}</td>
+                    <td><strong>${escapeHtml(r.nama)}</strong></td>
+                    <td>${escapeHtml(r.nama_kelas)}</td>
+                    <td>${escapeHtml(r.tanggal_slash_full)}</td>
+                    <td>${escapeHtml(r.jam_masuk)} WIB</td>
+                    <td>${escapeHtml(r.jarak_meter)} m</td>
+                    <td>${escapeHtml(String(r.status || 'hadir').toUpperCase())} (${escapeHtml(r.keterangan || 'Tepat Waktu')})</td>
+                  </tr>`
+                  )
+                  .join('');
+
+          previewBody.innerHTML = `
+            <div style="font-size:12px;color:#52525b;margin-bottom:10px;">
+              Total Log: <strong>${data.summary.total_log}</strong> &bull;
+              Siswa Hadir: <strong>${data.summary.siswa_hadir}/${data.summary.total_siswa}</strong> &bull;
+              Tingkat Hadir: <strong>${data.summary.tingkat_hadir}%</strong>
+            </div>
+            <div class="preview-table-wrap">
+              <table class="preview-table">
+                <thead>
+                  <tr>
+                    <th>No</th>
+                    <th>Nama Siswa</th>
+                    <th>Kelas</th>
+                    <th>Tanggal</th>
+                    <th>Jam Masuk</th>
+                    <th>Jarak</th>
+                    <th>Status &amp; Keterangan</th>
+                  </tr>
+                </thead>
+                <tbody>${rowsHtml}</tbody>
+              </table>
+            </div>
+          `;
+          previewModal.classList.add('open');
+        } catch {
+          window.showToast('error', 'Gagal Membuka', 'Tidak dapat memuat pratinjau file.');
+        }
+      });
+
+      function showTopDownloadBanner({ filename, periodeText, sendEmail, emailTarget }) {
+        const subEl = document.getElementById('download-banner-sub');
+        const safePeriode = escapeHtml(periodeText);
+        const safeFile = escapeHtml(filename);
+        const emailClause =
+          sendEmail && emailTarget
+            ? ' dan salinan terkirim ke email'
+            : '';
+
+        subEl.innerHTML = `Laporan presensi periode <strong>${safePeriode}</strong> (${safeFile}) telah tersimpan di perangkat${emailClause}.`;
+        bannerEl.classList.add('show');
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
+
+      // Load metadata from database
+      try {
+        const res = await fetch('/api/guru/cetak-laporan/meta', { cache: 'no-store' });
+        if (res.status === 401) {
+          window.location.href = '/login?role=guru';
+          return;
+        }
+        const meta = await res.json();
+        if (!res.ok || !meta.success) {
+          window.showToast('error', 'Gagal Memuat', meta.message || 'Gagal memuat konfigurasi laporan.');
+          return;
+        }
+        state.meta = meta;
+        if (meta.default_kelas_id) {
+          state.selectedKelasId = meta.default_kelas_id;
+        } else if (meta.kelas && meta.kelas.length > 0) {
+          state.selectedKelasId = meta.kelas[0].id;
+        }
+        if (meta.jenjang_list && meta.jenjang_list.length > 0) {
+          state.selectedJenjang = meta.jenjang_list[0].jenjang;
+        }
+        document.getElementById('dari-tanggal').value = initialDari || meta.default_dates.dari || '';
+        document.getElementById('sampai-tanggal').value = initialSampai || meta.default_dates.sampai || '';
+        document.getElementById('email-salinan-input').value = (meta.guru && meta.guru.email) || '';
+
+        applyFormatUI();
+        applyFilterUI();
+        applyEmailToggleUI();
+      } catch {
+        window.showToast('error', 'Koneksi Gagal', 'Tidak dapat terhubung ke server database.');
+      }
+
+      // Unduh Laporan click handler
+      const unduhBtn = document.getElementById('btn-unduh-laporan');
+      const unduhText = document.getElementById('btn-unduh-text');
+
+      unduhBtn.addEventListener('click', async () => {
+        const dari = document.getElementById('dari-tanggal').value;
+        const sampai = document.getElementById('sampai-tanggal').value;
+        const emailVal = document.getElementById('email-salinan-input').value.trim();
+
+        if (dari && sampai && dari > sampai) {
+          window.showToast('error', 'Rentang Waktu Invalid', 'Tanggal awal tidak boleh lebih besar dari tanggal akhir.');
+          return;
+        }
+
+        unduhBtn.disabled = true;
+        unduhText.textContent = 'Memproses Laporan...';
+
+        try {
+          const qs = new URLSearchParams({
+            format: state.format,
+            dari,
+            sampai,
+            filter: state.filter,
+            kelas_id: state.selectedKelasId ? String(state.selectedKelasId) : '',
+            jenjang: state.selectedJenjang || '',
+            send_email: state.sendEmail ? '1' : '0',
+            email: state.sendEmail ? emailVal : '',
+          });
+
+          const res = await fetch(`/api/guru/cetak-laporan/download?${qs.toString()}`, {
+            cache: 'no-store',
+          });
+
+          if (res.status === 401) {
+            window.location.href = '/login?role=guru';
+            return;
+          }
+          if (!res.ok) {
+            let errMsg = 'Gagal mengunduh file laporan.';
+            try {
+              const errJson = await res.json();
+              if (errJson && errJson.message) errMsg = errJson.message;
+            } catch {}
+            window.showToast('error', 'Unduhan Gagal', errMsg);
+            return;
+          }
+
+          const blob = await res.blob();
+          const headerFilename = res.headers.get('X-Report-Filename');
+          const disposition = res.headers.get('Content-Disposition') || '';
+          const match = disposition.match(/filename="([^"]+)"/i);
+          const filename =
+            headerFilename ||
+            (match && match[1]) ||
+            `Laporan_Kehadiran_SMAN1_Dayeuhkolot.${state.format}`;
+          const rowCount = res.headers.get('X-Report-Row-Count') || '0';
+
+          const objectUrl = URL.createObjectURL(blob);
+          if (lastDownloaded && lastDownloaded.blobUrl) {
+            URL.revokeObjectURL(lastDownloaded.blobUrl);
+          }
+          lastDownloaded = {
+            filename,
+            format: state.format,
+            blobUrl: objectUrl,
+            queryString: qs.toString(),
+          };
+
+          const link = document.createElement('a');
+          link.href = objectUrl;
+          link.download = filename;
+          document.body.appendChild(link);
+          link.click();
+          link.remove();
+
+          showTopDownloadBanner({
+            filename,
+            periodeText: formatBannerPeriode(dari, sampai),
+            sendEmail: state.sendEmail,
+            emailTarget: emailVal,
+          });
+        } catch (err) {
+          window.showToast('error', 'Gagal Mengunduh', 'Terjadi kesalahan saat mengunduh laporan.');
+        } finally {
+          unduhBtn.disabled = false;
+          unduhText.textContent = 'Unduh Laporan';
+        }
+      });
+    })();
+  </script>
+</body>
+</html>

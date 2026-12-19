@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Kalender Absensi — TRACELY</title>
+  <link rel="stylesheet" href="/assets/styles.css" />
+</head>
+<body>
+  <header class="tracely-navbar">
+    <div class="tracely-nav-left">
+      <a href="/dashboard-siswa" id="back-dashboard-btn" class="nav-icon-btn" aria-label="Kembali ke Dashboard">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+          <polyline points="15 18 9 12 15 6" />
+        </svg>
+      </a>
+      <a href="/dashboard-siswa" id="brand-link" class="tracely-brand">
+        <span class="tracely-logo-box">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5a2.5 2.5 0 1 1 0-5 2.5 2.5 0 0 1 0 5z"/>
+          </svg>
+        </span>
+        <span class="tracely-brand-text">TRACELY</span>
+      </a>
+    </div>
+  </header>
+
+  <main class="calendar-stage">
+    <h1 class="calendar-head-title">Kalender Absensi</h1>
+
+    <div class="calendar-month-nav">
+      <button type="button" class="month-nav-btn" id="prev-month-btn" aria-label="Bulan Sebelumnya">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
+          <polyline points="15 18 9 12 15 6" />
+        </svg>
+      </button>
+
+      <div class="month-title-wrap">
+        <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#be123c" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="3" y="4" width="18" height="18" rx="3" />
+          <line x1="16" y1="2" x2="16" y2="6" />
+          <line x1="8" y1="2" x2="8" y2="6" />
+          <line x1="3" y1="10" x2="21" y2="10" />
+          <circle cx="8" cy="14" r="1" fill="#be123c" />
+          <circle cx="12" cy="14" r="1" fill="#be123c" />
+          <circle cx="16" cy="14" r="1" fill="#be123c" />
+          <circle cx="8" cy="18" r="1" fill="#be123c" />
+          <circle cx="12" cy="18" r="1" fill="#be123c" />
+        </svg>
+        <span id="month-year-label">MEMUAT...</span>
+      </div>
+
+      <button type="button" class="month-nav-btn" id="next-month-btn" aria-label="Bulan Berikutnya">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
+          <polyline points="9 18 15 12 9 6" />
+        </svg>
+      </button>
+    </div>
+
+    <section class="calendar-card">
+      <div class="calendar-weekdays">
+        <div class="weekend">MIN</div>
+        <div>SEN</div>
+        <div>SEL</div>
+        <div>RAB</div>
+        <div>KAM</div>
+        <div>JUM</div>
+        <div class="weekend">SAB</div>
+      </div>
+
+      <div class="calendar-days-grid" id="calendar-days-grid"></div>
+
+      <div class="calendar-footer">
+        <div class="calendar-legend">
+          <span class="legend-item">
+            <span class="legend-dot" style="background: #15803d;"></span>
+            Hadir
+          </span>
+          <span class="legend-item">
+            <span class="legend-dot" style="background: #e11d48;"></span>
+            Izin / Telat
+          </span>
+        </div>
+
+        <a href="/rekap-kehadiran?role=siswa" id="riwayat-list-link" class="cal-riwayat-link">
+          Riwayat &rsaquo;
+        </a>
+      </div>
+    </section>
+  </main>
+
+  <script src="/assets/app.js"></script>
+  <script>
+    (async function () {
+      const params = new URLSearchParams(window.location.search);
+      const role = params.get('role') === 'guru' ? 'guru' : 'siswa';
+      const dashHref = role === 'guru' ? '/dashboard-guru' : '/dashboard-siswa';
+
+      document.getElementById('back-dashboard-btn').href = dashHref;
+      document.getElementById('brand-link').href = dashHref;
+      document.getElementById('riwayat-list-link').href = `/rekap-kehadiran?role=${encodeURIComponent(role)}`;
+
+      const histRes = await fetch(`/api/riwayat-absensi/${role}`, { cache: 'no-store' });
+      if (histRes.status === 401) {
+        window.location.href = `/login?role=${role}`;
+        return;
+      }
+      const histData = await histRes.json();
+      const items = (histData && histData.items) || [];
+
+      // Peta tanggal YYYY-MM-DD -> catatan absensi terbaru di tanggal itu
+      const recordByDate = new Map();
+      items.forEach((item) => {
+        if (item.iso_date && !recordByDate.has(item.iso_date)) {
+          recordByDate.set(item.iso_date, item);
+        }
+      });
+
+      const monthNames = [
+        'JANUARI', 'FEBRUARI', 'MARET', 'APRIL', 'MEI', 'JUNI',
+        'JULI', 'AGUSTUS', 'SEPTEMBER', 'OKTOBER', 'NOVEMBER', 'DESEMBER',
+      ];
+
+      const now = new Date();
+      let viewYear = now.getFullYear();
+      let viewMonth = now.getMonth(); // 0..11
+
+      // Jika ada data absensi dan bulan ini kosong, buka bulan catatan terbaru secara opsional?
+      // Default tetap ke bulan sekarang (atau bulan item terbaru jika tahun/bulan sekarang belum ada)
+      if (items.length > 0) {
+        const latest = items[0];
+        if (latest.year && latest.month) {
+          const hasCurrentMonth = items.some((x) => x.year === viewYear && x.month === viewMonth + 1);
+          if (!hasCurrentMonth) {
+            viewYear = latest.year;
+            viewMonth = latest.month - 1;
+          }
+        }
+      }
+
+      const todayIso = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
+
+      function renderCalendar() {
+        document.getElementById('month-year-label').textContent = `${monthNames[viewMonth]} ${viewYear}`;
+
+        const grid = document.getElementById('calendar-days-grid');
+        grid.innerHTML = '';
+
+        const firstDayOfWeek = new Date(viewYear, viewMonth, 1).getDay(); // 0 = Min
+        const daysInMonth = new Date(viewYear, viewMonth + 1, 0).getDate();
+        const prevMonthDays = new Date(viewYear, viewMonth, 0).getDate();
+
+        const totalCells = Math.ceil((firstDayOfWeek + daysInMonth) / 7) * 7;
+
+        for (let idx = 0; idx < totalCells; idx++) {
+          const dayOfWeek = idx % 7;
+          const isWeekend = dayOfWeek === 0 || dayOfWeek === 6;
+          let cellYear = viewYear;
+          let cellMonth = viewMonth;
+          let dayNum = 0;
+          let otherMonth = false;
+
+          if (idx < firstDayOfWeek) {
+            otherMonth = true;
+            dayNum = prevMonthDays - firstDayOfWeek + idx + 1;
+            cellMonth = viewMonth - 1;
+            if (cellMonth < 0) {
+              cellMonth = 11;
+              cellYear -= 1;
+            }
+          } else if (idx >= firstDayOfWeek + daysInMonth) {
+            otherMonth = true;
+            dayNum = idx - (firstDayOfWeek + daysInMonth) + 1;
+            cellMonth = viewMonth + 1;
+            if (cellMonth > 11) {
+              cellMonth = 0;
+              cellYear += 1;
+            }
+          } else {
+            dayNum = idx - firstDayOfWeek + 1;
+          }
+
+          const iso = `${cellYear}-${String(cellMonth + 1).padStart(2, '0')}-${String(dayNum).padStart(2, '0')}`;
+          const rec = recordByDate.get(iso);
+
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = [
+            'cal-day-cell',
+            otherMonth ? 'other-month' : '',
+            isWeekend ? 'weekend' : '',
+            iso === todayIso && !otherMonth ? 'is-today' : '',
+            rec ? 'has-record' : '',
+          ]
+            .filter(Boolean)
+            .join(' ');
+
+          const numSpan = document.createElement('span');
+          numSpan.className = 'cal-day-num';
+          numSpan.textContent = String(dayNum);
+          btn.appendChild(numSpan);
+
+          if (rec) {
+            const isLateOrIzin =
+              rec.status !== 'hadir' ||
+              /terlambat|telat|izin/i.test(String(rec.keterangan || ''));
+            const dot = document.createElement('span');
+            dot.className = `cal-dot ${isLateOrIzin ? 'telat' : 'hadir'}`;
+            btn.appendChild(dot);
+
+            btn.title = `${rec.tanggal} • ${rec.jam_wib} (${rec.keterangan})`;
+            btn.addEventListener('click', () => {
+              window.location.href = `/rincian-kehadiran?role=${encodeURIComponent(role)}&id=${encodeURIComponent(rec.id)}&from=calendar`;
+            });
+          }
+
+          grid.appendChild(btn);
+        }
+      }
+
+      renderCalendar();
+
+      document.getElementById('prev-month-btn').addEventListener('click', () => {
+        viewMonth -= 1;
+        if (viewMonth < 0) {
+          viewMonth = 11;
+          viewYear -= 1;
+        }
+        renderCalendar();
+      });
+
+      document.getElementById('next-month-btn').addEventListener('click', () => {
+        viewMonth += 1;
+        if (viewMonth > 11) {
+          viewMonth = 0;
+          viewYear += 1;
+        }
+        renderCalendar();
+      });
+    })();
+  </script>
+</body>
+</html>

@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Rincian Kehadiran — TRACELY</title>
+  <link rel="stylesheet" href="/assets/styles.css" />
+</head>
+<body>
+  <div class="status-radial-glow" style="background: rgba(244, 63, 94, 0.24);"></div>
+
+  <header class="tracely-navbar">
+    <div class="tracely-nav-left">
+      <a href="/rekap-kehadiran?role=siswa" id="back-btn" class="nav-icon-btn" aria-label="Kembali">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+          <polyline points="15 18 9 12 15 6" />
+        </svg>
+      </a>
+      <a href="/dashboard-siswa" id="brand-link" class="tracely-brand">
+        <span class="tracely-logo-box">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5a2.5 2.5 0 1 1 0-5 2.5 2.5 0 0 1 0 5z"/>
+          </svg>
+        </span>
+        <span class="tracely-brand-text">TRACELY</span>
+      </a>
+    </div>
+  </header>
+
+  <main class="rincian-stage">
+    <section class="rincian-card" id="rincian-card">
+      <div class="rincian-card-head">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#be123c" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="3" y="4" width="18" height="16" rx="2" />
+          <circle cx="9" cy="10" r="2" />
+          <path d="M15 8h2" />
+          <path d="M15 12h2" />
+          <path d="M7 16h4" />
+        </svg>
+        <span id="rincian-head-title">Rincian Kehadiran Siswa</span>
+      </div>
+
+      <div class="rincian-body">
+        <div class="rincian-user-box">
+          <div style="display:flex;align-items:center;gap:12px;">
+            <div class="rincian-initials" id="user-initials">--</div>
+            <div style="font-size:15.5px;font-weight:800;color:#18181b;" id="user-fullname">Memuat...</div>
+          </div>
+          <span class="rincian-hadir-badge">
+            <span style="width:10px;height:10px;border-radius:9999px;background:#14532d;display:inline-block;"></span>
+            <span id="detail-status-badge">HADIR</span>
+          </span>
+        </div>
+
+        <div class="rincian-time-box">
+          <div class="rincian-time-kicker">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4" />
+              <polyline points="10 17 15 12 10 7" />
+              <line x1="15" y1="12" x2="3" y2="12" />
+            </svg>
+            WAKTU MASUK TERCATAT
+          </div>
+
+          <div class="rincian-time-val">
+            <strong id="detail-hms">--:--:--</strong>
+            <span>WIB</span>
+          </div>
+
+          <div class="rincian-time-note">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#15803d" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="12" r="10" />
+              <polyline points="9 12 11 14 15 10" />
+            </svg>
+            <span id="detail-keterangan">Tepat Waktu</span>
+          </div>
+        </div>
+
+        <div class="rincian-meta-row">
+          <span class="rincian-meta-label">Status Absensi</span>
+          <span class="rincian-meta-val-green" id="detail-status-date">-</span>
+        </div>
+        <div class="rincian-meta-row">
+          <span class="rincian-meta-label">Lokasi</span>
+          <span class="rincian-meta-val-bold" id="detail-lokasi">-</span>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script src="/assets/app.js"></script>
+  <script>
+    (async function () {
+      const params = new URLSearchParams(window.location.search);
+      const role = params.get('role') === 'guru' ? 'guru' : 'siswa';
+      const id = params.get('id');
+      const from = params.get('from');
+      const dashHref = role === 'guru' ? '/dashboard-guru' : '/dashboard-siswa';
+
+      document.getElementById('brand-link').href = dashHref;
+      document.getElementById('back-btn').href =
+        from === 'calendar'
+          ? `/riwayat-absensi?role=${encodeURIComponent(role)}`
+          : `/rekap-kehadiran?role=${encodeURIComponent(role)}`;
+
+      if (role === 'guru') {
+        document.getElementById('rincian-head-title').textContent = 'Rincian Kehadiran Guru';
+      }
+
+      function computeInitials(name) {
+        const parts = String(name || 'US').trim().split(/\s+/).filter(Boolean);
+        if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase();
+        return (parts[0][0] + parts[parts.length - 1][0]).toUpperCase();
+      }
+
+      const apiUrl = id
+        ? `/api/riwayat-absensi/${role}/${encodeURIComponent(id)}`
+        : `/api/riwayat-absensi/${role}`;
+
+      const res = await fetch(apiUrl, { cache: 'no-store' });
+      if (res.status === 401) {
+        window.location.href = `/login?role=${role}`;
+        return;
+      }
+
+      const data = await res.json();
+      const detail = data.detail || (data.items && data.items[0]);
+      const user = data.user || {};
+
+      if (!res.ok || !detail) {
+        document.getElementById('rincian-card').innerHTML =
+          `<div style="padding:32px;text-align:center;color:#b91c1c;font-weight:700;">Catatan absensi tidak ditemukan.</div>`;
+        return;
+      }
+
+      document.getElementById('user-initials').textContent = computeInitials(user.nama);
+      document.getElementById('user-fullname').textContent = user.nama || '-';
+      document.getElementById('detail-status-badge').textContent =
+        detail.status === 'hadir' ? 'HADIR' : String(detail.status).toUpperCase();
+      document.getElementById('detail-hms').textContent = detail.jam_hms || '--:--:--';
+      document.getElementById('detail-keterangan').textContent =
+        `${detail.keterangan || 'Tepat Waktu'} • Jarak ${detail.jarak_meter} meter (${detail.tanggal})`;
+      document.getElementById('detail-status-date').textContent =
+        `${detail.status === 'hadir' ? 'Hadir' : detail.status} : ${detail.tanggal_slash_short}`;
+      document.getElementById('detail-lokasi').textContent =
+        `Sekolah ${String(detail.lokasi || 'SMAN 1 Dayeuhkolot').toUpperCase()}`;
+    })();
+  </script>
+</body>
+</html>

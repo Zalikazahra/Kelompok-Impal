@@ -1,0 +1,338 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Membuat Akun — Sistem Absensi Berbasis GPS</title>
+  <link rel="stylesheet" href="/assets/styles.css" />
+</head>
+<body>
+  <div class="ambient-bg">
+    <div class="ambient-blob blob-blue"></div>
+    <div class="ambient-blob blob-mint-right"></div>
+  </div>
+
+  <main class="page-shell">
+    <div class="split-layout">
+      <!-- Kolom Kiri -->
+      <section class="hero-col">
+        <h1 class="hero-title">
+          Sistem Absensi Berbasis<br />
+          <span class="text-crimson">GPS</span> &amp; Validasi <span class="text-berry">Geofence</span>
+        </h1>
+        <p class="hero-desc">
+          Pantau presensi siswa dan guru tanpa celah manipulasi lokasi (anti fake GPS), praktis, transparan, dan rekap otomatis dalam satu dashboard terintegrasi.
+        </p>
+      </section>
+
+      <!-- Kolom Kanan (Membuat Akun) -->
+      <section class="auth-col">
+        <div class="status-pill-top">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="#16a34a">
+            <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 15l-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z"/>
+          </svg>
+          STATUS PENDAFTARAN PRESENSIGPS
+        </div>
+
+        <div class="card-white">
+          <p class="card-intro">
+            Selamat datang di PresensiGPS. Profil akademik Anda berhasil dikonfigurasi dan koordinat geofence instansi telah tersinkronisasi presisi.
+          </p>
+
+          <form id="register-form" novalidate>
+            <div class="summary-panel">
+              <div class="summary-header">
+                <span class="summary-title">RINGKASAN VALIDASI AKUN</span>
+                <span class="badge-active" id="role-status-badge">
+                  <span class="badge-dot"></span>
+                  Aktif &amp; Siap Presensi
+                </span>
+              </div>
+
+              <!-- Nama Lengkap & Password -->
+              <div class="subcard-grid">
+                <div class="subcard">
+                  <label class="subcard-label" for="nama">Nama Lengkap</label>
+                  <div class="subcard-input-wrap">
+                    <input
+                      id="nama"
+                      name="nama"
+                      type="text"
+                      placeholder="Contoh: Alvi Muham"
+                      required
+                    />
+                  </div>
+                </div>
+
+                <div class="subcard">
+                  <label class="subcard-label" for="reg-password">Password</label>
+                  <div class="subcard-input-wrap">
+                    <input
+                      id="reg-password"
+                      name="password"
+                      type="password"
+                      placeholder="Minimal 4 karakter"
+                      style="padding-right: 28px;"
+                      required
+                    />
+                    <button
+                      type="button"
+                      class="eye-toggle"
+                      id="toggle-reg-password"
+                      style="right: -4px;"
+                      aria-label="Lihat password"
+                    ></button>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Unit Pendidikan & Zona Presensi -->
+              <div class="geofence-card">
+                <div class="geofence-icon">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <rect x="3" y="4" width="18" height="16" rx="3"/>
+                    <path d="M9 12l2 2 4-4"/>
+                  </svg>
+                </div>
+                <div>
+                  <div class="geofence-meta">Unit Pendidikan &amp; Zona Presensi</div>
+                  <div class="geofence-school">SMAN 1 Dayeuhkolot</div>
+                  <div class="geofence-radius">
+                    <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4">
+                      <circle cx="12" cy="12" r="9"/>
+                      <circle cx="12" cy="12" r="3"/>
+                    </svg>
+                    Geofence Radius ±50m
+                  </div>
+                </div>
+              </div>
+
+              <!-- Email -->
+              <div class="subcard">
+                <label class="subcard-label" for="email">
+                  <span>Email</span>
+                  <span id="detected-role-pill"></span>
+                </label>
+                <div class="subcard-input-wrap">
+                  <input
+                    id="email"
+                    name="email"
+                    type="email"
+                    placeholder="nama.siswa@email.com atau nama.guru@email.com"
+                    required
+                  />
+                </div>
+                <div class="email-hint">
+                  Wajib berakhiran <strong>.siswa@email.com</strong> (Siswa) atau <strong>.guru@email.com</strong> (Guru).
+                </div>
+              </div>
+
+              <!-- Pilihan Kelas Wajib untuk Guru (Wali Kelas — Hanya 1 Kelas) -->
+              <div class="subcard" id="guru-reg-kelas-group" style="display: none; margin-top: 10px;">
+                <label class="subcard-label">
+                  <span>Pilih Kelas Wali Kelas (Wajib 1 Kelas)</span>
+                  <span style="font-size:11px;color:#be123c;font-weight:700;">SMAN 1 Dayeuhkolot</span>
+                </label>
+                <div class="kelas-pill-grid" id="reg-kelas-grid" role="radiogroup" aria-label="Pilih Kelas Wali Kelas"></div>
+                <div class="email-hint">
+                  Akun guru hanya memegang 1 kelas binaan (10 A, 10 B, 10 C, atau 10 D).
+                </div>
+              </div>
+            </div>
+
+            <div id="register-alert" class="alert-box"></div>
+
+            <!-- Kotak info kecil kode OTP untuk testing localhost -->
+            <div id="otp-testing-box" class="otp-localhost-box">
+              <div>
+                <div style="font-weight: 800;">Info Testing Localhost</div>
+                <div id="otp-testing-sub">Kode OTP 6 digit disimpan ke database:</div>
+              </div>
+              <span class="otp-code-pill" id="otp-testing-code">------</span>
+            </div>
+
+            <div class="info-banner">
+              <div class="info-circle">i</div>
+              <div class="info-text">
+                Silakan masuk untuk mulai melakukan absensi kehadiran harian sesuai kalender akademik dan batas toleransi jam sekolah.
+              </div>
+            </div>
+
+            <button type="submit" class="btn-primary" id="register-submit-btn">
+              <span>Daftar ke Akun Sekarang</span>
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+                <line x1="5" y1="12" x2="19" y2="12"/>
+                <polyline points="12 5 19 12 12 19"/>
+              </svg>
+            </button>
+          </form>
+
+          <div class="footer-link-center" style="margin-top: 16px;">
+            <a href="/login">Sudah punya akun? Kembali ke Halaman Login</a>
+          </div>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <script src="/assets/app.js"></script>
+  <script>
+    (async function () {
+      const namaInput = document.getElementById('nama');
+      const passwordInput = document.getElementById('reg-password');
+      const emailInput = document.getElementById('email');
+      const rolePill = document.getElementById('detected-role-pill');
+      const guruRegKelasGroup = document.getElementById('guru-reg-kelas-group');
+      const regKelasGrid = document.getElementById('reg-kelas-grid');
+      const alertBox = document.getElementById('register-alert');
+      const otpBox = document.getElementById('otp-testing-box');
+      const otpCodeEl = document.getElementById('otp-testing-code');
+      const otpSubEl = document.getElementById('otp-testing-sub');
+      const submitBtn = document.getElementById('register-submit-btn');
+
+      window.bindPasswordToggle('toggle-reg-password', 'reg-password');
+
+      let selectedGuruKelasId = null;
+      let kelasOptions = [
+        { id: 1, nama_kelas: '10 A' },
+        { id: 2, nama_kelas: '10 B' },
+        { id: 3, nama_kelas: '10 C' },
+        { id: 4, nama_kelas: '10 D' },
+      ];
+      try {
+        const kRes = await fetch('/api/kelas-options', { cache: 'no-store' });
+        if (kRes.ok) {
+          const kData = await kRes.json();
+          if (Array.isArray(kData.kelas) && kData.kelas.length > 0) {
+            kelasOptions = kData.kelas;
+          }
+        }
+      } catch {}
+
+      function renderRegKelasButtons() {
+        regKelasGrid.innerHTML = '';
+        kelasOptions.forEach((k) => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = `kelas-pill-btn ${selectedGuruKelasId === k.id ? 'active' : ''}`;
+          btn.textContent = k.nama_kelas;
+          btn.addEventListener('click', () => {
+            selectedGuruKelasId = k.id;
+            alertBox.className = 'alert-box';
+            renderRegKelasButtons();
+          });
+          regKelasGrid.appendChild(btn);
+        });
+      }
+      renderRegKelasButtons();
+
+      function detectRole(email) {
+        const val = email.trim().toLowerCase();
+        if (/^[^\s@]+\.siswa@email\.com$/i.test(val)) return 'siswa';
+        if (/^[^\s@]+\.guru@email\.com$/i.test(val)) return 'guru';
+        return null;
+      }
+
+      emailInput.addEventListener('input', () => {
+        const detected = detectRole(emailInput.value);
+        if (detected === 'siswa') {
+          rolePill.className = 'role-preview-pill siswa';
+          rolePill.textContent = 'Role Otomatis: Siswa';
+          guruRegKelasGroup.style.display = 'none';
+        } else if (detected === 'guru') {
+          rolePill.className = 'role-preview-pill guru';
+          rolePill.textContent = 'Role Otomatis: Guru';
+          guruRegKelasGroup.style.display = 'block';
+        } else {
+          rolePill.className = '';
+          rolePill.textContent = '';
+          guruRegKelasGroup.style.display = 'none';
+        }
+      });
+
+      function showAlert(type, message) {
+        alertBox.className = `alert-box show ${type}`;
+        alertBox.textContent = message;
+      }
+
+      document.getElementById('register-form').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        alertBox.className = 'alert-box';
+        otpBox.classList.remove('show');
+
+        const nama = namaInput.value.trim();
+        const password = passwordInput.value;
+        const email = emailInput.value.trim().toLowerCase();
+
+        if (!nama || nama.length < 2) {
+          const msg = 'Nama Lengkap wajib diisi (minimal 2 karakter).';
+          window.location.href = `/register-failed?msg=${encodeURIComponent(msg)}`;
+          return;
+        }
+
+        if (!password || password.length < 4) {
+          const msg = 'Password wajib diisi (minimal 4 karakter).';
+          window.location.href = `/register-failed?msg=${encodeURIComponent(msg)}`;
+          return;
+        }
+
+        const role = detectRole(email);
+        if (!role) {
+          const msg = 'Format email tidak sesuai! Email wajib berakhiran .siswa@email.com (untuk Siswa) atau .guru@email.com (untuk Guru).';
+          window.location.href = `/register-failed?msg=${encodeURIComponent(msg)}`;
+          return;
+        }
+
+        if (role === 'guru' && !selectedGuruKelasId) {
+          const msg = 'Guru (Wali Kelas) wajib memilih 1 kelas (10 A, 10 B, 10 C, atau 10 D) saat mendaftar.';
+          showAlert('error', msg);
+          window.showToast('error', 'Pilih Kelas Wali Kelas', msg);
+          return;
+        }
+
+        submitBtn.disabled = true;
+        submitBtn.querySelector('span').textContent = 'Membuat Akun & OTP...';
+
+        try {
+          const res = await fetch('/api/register', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              nama,
+              password,
+              email,
+              ...(role === 'guru' ? { kelas_id: selectedGuruKelasId } : {}),
+            }),
+          });
+
+          const data = await res.json();
+
+          if (!res.ok || !data.success) {
+            const msg = data.message || 'Maaf, terjadi kendala saat memproses pendaftaran akun PresensiGPS Anda.';
+            window.location.href = `/register-failed?msg=${encodeURIComponent(msg)}`;
+            return;
+          }
+
+          sessionStorage.setItem('pending_otp_email', data.email);
+          sessionStorage.setItem('pending_otp_testing', data.otp_testing);
+
+          otpCodeEl.textContent = data.otp_testing;
+          otpSubEl.textContent = 'Kode OTP 6 digit aktif (mengalihkan ke Verifikasi OTP...):';
+          otpBox.classList.add('show');
+
+          showAlert('success', `Akun (${data.role.toUpperCase()}) dibuat! Catat OTP: ${data.otp_testing}. Pindah ke Verifikasi OTP...`);
+          window.showToast('success', 'OTP Dibuat', `Kode OTP localhost: ${data.otp_testing}`);
+
+          submitBtn.querySelector('span').textContent = 'Mengalihkan ke Verifikasi OTP...';
+          setTimeout(() => {
+            window.location.href = `/verify-otp?email=${encodeURIComponent(data.email)}`;
+          }, 2200);
+        } catch (err) {
+          const msg = 'Gagal terhubung ke server saat mendaftar. Silakan coba beberapa saat lagi.';
+          window.location.href = `/register-failed?msg=${encodeURIComponent(msg)}`;
+        }
+      });
+    })();
+  </script>
+</body>
+</html>

@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Laporan Kehadiran Siswa — TRACELY</title>
+  <link rel="stylesheet" href="/assets/styles.css" />
+</head>
+<body>
+  <header class="laporan-topbar">
+    <a href="/dashboard-guru" class="circle-back-btn" aria-label="Kembali ke Dashboard Guru">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+        <line x1="19" y1="12" x2="5" y2="12" />
+        <polyline points="12 19 5 12 12 5" />
+      </svg>
+    </a>
+    <h1 class="page-title-lg">Laporan Kehadiran Siswa</h1>
+  </header>
+
+  <main class="laporan-stage">
+    <!-- Filter Rentang Waktu -->
+    <div class="period-tabs-wrap" role="tablist" aria-label="Filter rentang waktu laporan">
+      <button type="button" class="period-tab" data-range="hari" role="tab" aria-selected="false">Hari Ini</button>
+      <button type="button" class="period-tab" data-range="minggu" role="tab" aria-selected="false">Minggu Ini</button>
+      <button type="button" class="period-tab active" data-range="bulan" role="tab" aria-selected="true">Bulan Ini</button>
+    </div>
+
+    <!-- Kartu Merah Periode Terpilih -->
+    <section class="laporan-hero-card">
+      <div>
+        <div class="data-valid-pill">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14" />
+            <polyline points="22 4 12 14.01 9 11.01" />
+          </svg>
+          <span>DATA VALID</span>
+        </div>
+
+        <div class="hero-kicker">PERIODE TERPILIH</div>
+        <h2 class="hero-period-title" id="periode-title">Memuat periode...</h2>
+        <p class="hero-period-desc" id="periode-desc">
+          Seluruh log absensi geofencing telah dienkripsi dan divalidasi dengan radius presisi titik koordinat SMAN 1 Dayeuhkolot.
+        </p>
+      </div>
+
+      <div class="hero-stats-grid">
+        <div class="hero-stat-box">
+          <div class="hero-stat-top">
+            <span>TOTAL LOG</span>
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M2 12C2 6.5 6.5 2 12 2a10 10 0 0 1 8 4" />
+              <path d="M5 19.5C5.5 18 6 15 6 12c0-.7.12-1.37.34-2" />
+              <path d="M17.29 21.02c.12-.6.43-2.3.5-3.02" />
+              <path d="M12 10a2 2 0 0 0-2 2c0 1.02-.1 2.51-.26 4" />
+              <path d="M8.65 22c.21-.66.45-1.32.57-2" />
+              <path d="M14 13.12c0 2.38 0 6.38-1 8.88" />
+              <path d="M2 16h.01" />
+              <path d="M21.8 16c.2-2 .131-5.354 0-6" />
+              <path d="M9 6.8a6 6 0 0 1 9 5.2c0 .47 0 1.17-.02 2" />
+            </svg>
+          </div>
+          <div class="hero-stat-value" id="stat-total-log">0</div>
+          <div class="hero-stat-sub">Sesi Tersimpan</div>
+        </div>
+
+        <div class="hero-stat-box">
+          <div class="hero-stat-top">
+            <span>TINGKAT HADIR</span>
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <polyline points="23 6 13.5 15.5 8.5 10.5 1 18" />
+              <polyline points="17 6 23 6 23 12" />
+            </svg>
+          </div>
+          <div class="hero-stat-value" id="stat-tingkat-hadir">0%</div>
+          <div class="hero-stat-sub">Rata-rata Kelas</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Daftar Berkas Riwayat Laporan Tersedia -->
+    <section>
+      <div class="riwayat-header-row">
+        <div class="riwayat-header-left">
+          <h3 class="riwayat-header-title">Riwayat Laporan Tersedia</h3>
+          <span class="badge-update-harian">UPDATE HARIAN</span>
+        </div>
+        <span class="riwayat-count-text" id="riwayat-count-text">3 Dokumen Siap Unduh</span>
+      </div>
+
+      <div class="doc-history-list" id="doc-history-list">
+        <div class="doc-history-card" style="justify-content:center;color:#71717a;">
+          Memuat riwayat laporan dari database...
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script src="/assets/app.js"></script>
+  <script>
+    (async function () {
+      let currentRange = 'bulan';
+
+      function docIconSvg(format) {
+        if (format === 'xlsx') {
+          return `
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="3" y="3" width="18" height="18" rx="2" />
+              <line x1="3" y1="9" x2="21" y2="9" />
+              <line x1="3" y1="15" x2="21" y2="15" />
+              <line x1="9" y1="3" x2="9" y2="21" />
+              <line x1="15" y1="3" x2="15" y2="21" />
+            </svg>`;
+        }
+        return `
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
+            <polyline points="14 2 14 8 20 8" />
+            <line x1="16" y1="13" x2="8" y2="13" />
+            <line x1="16" y1="17" x2="8" y2="17" />
+          </svg>`;
+      }
+
+      async function loadReportSummary(range) {
+        currentRange = range;
+        document.querySelectorAll('.period-tab').forEach((btn) => {
+          const isActive = btn.dataset.range === range;
+          btn.classList.toggle('active', isActive);
+          btn.setAttribute('aria-selected', isActive ? 'true' : 'false');
+        });
+
+        try {
+          const res = await fetch(`/api/guru/laporan-kehadiran?range=${encodeURIComponent(range)}`, {
+            cache: 'no-store',
+          });
+          if (res.status === 401) {
+            window.location.href = '/login?role=guru';
+            return;
+          }
+          const data = await res.json();
+          if (!res.ok || !data.success) {
+            window.showToast('error', 'Gagal Memuat', data.message || 'Tidak dapat memuat laporan.');
+            return;
+          }
+
+          const schoolName = data.sekolah || 'SMAN 1 Dayeuhkolot';
+          const kelasText = data.nama_kelas ? ` • Wali Kelas ${data.nama_kelas}` : '';
+          document.querySelector('.laporan-topbar .page-title-lg').textContent =
+            data.nama_kelas ? `Laporan Kehadiran Siswa (${data.nama_kelas})` : 'Laporan Kehadiran Siswa';
+          document.getElementById('periode-title').textContent = data.periode_label || '-';
+          document.getElementById('periode-desc').textContent =
+            `Seluruh log absensi geofencing${kelasText} telah dienkripsi dan divalidasi dengan radius presisi titik koordinat ${schoolName}.`;
+          document.getElementById('stat-total-log').textContent = String(data.summary.total_log ?? 0);
+          document.getElementById('stat-tingkat-hadir').textContent = `${data.summary.tingkat_hadir ?? 0}%`;
+
+          const docs = data.riwayat_dokumen || [];
+          document.getElementById('riwayat-count-text').textContent = `${docs.length} Dokumen Siap Unduh`;
+
+          const listEl = document.getElementById('doc-history-list');
+          listEl.innerHTML = '';
+
+          docs.forEach((doc) => {
+            const card = document.createElement('div');
+            card.className = 'doc-history-card';
+
+            const cetakHref = `/cetak-laporan?format=${encodeURIComponent(doc.format)}&dari=${encodeURIComponent(
+              data.start_date || ''
+            )}&sampai=${encodeURIComponent(data.end_date || '')}&preset=${encodeURIComponent(doc.filename)}`;
+
+            card.innerHTML = `
+              <div class="doc-history-left">
+                <div class="doc-icon-tile">${docIconSvg(doc.format)}</div>
+                <div>
+                  <div class="doc-title-row">
+                    <span class="doc-filename"></span>
+                    ${doc.badge ? '<span class="doc-tag-pill"></span>' : ''}
+                  </div>
+                  <div class="doc-meta-sub"></div>
+                </div>
+              </div>
+              <a class="btn-doc-download" href="${cetakHref}" aria-label="Unduh ${doc.filename}" title="Buka Cetak Laporan untuk ${doc.filename}">
+                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+                  <polyline points="7 10 12 15 17 10" />
+                  <line x1="12" y1="15" x2="12" y2="3" />
+                </svg>
+              </a>
+            `;
+
+            card.querySelector('.doc-filename').textContent = doc.filename;
+            if (doc.badge) {
+              card.querySelector('.doc-tag-pill').textContent = doc.badge;
+            }
+            card.querySelector('.doc-meta-sub').textContent =
+              `${doc.range_text} • ${doc.size_text} • ${doc.note}`;
+
+            listEl.appendChild(card);
+          });
+        } catch (err) {
+          window.showToast('error', 'Koneksi Gagal', 'Gagal memuat ringkasan laporan kehadiran.');
+        }
+      }
+
+      document.querySelectorAll('.period-tab').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          loadReportSummary(btn.dataset.range);
+        });
+      });
+
+      await loadReportSummary(currentRange);
+    })();
+  </script>
+</body>
+</html>

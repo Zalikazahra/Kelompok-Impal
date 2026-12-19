@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Memeriksa Lokasi — TRACELY</title>
+  <link rel="stylesheet" href="/assets/styles.css" />
+</head>
+<body>
+  <div class="status-radial-glow"></div>
+
+  <main class="status-center-page">
+    <div class="status-content">
+      <div class="checking-pill-banner">
+        <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="12" cy="12" r="4" />
+          <path d="M16 8v5a3 3 0 0 0 6 0v-1a10 10 0 1 0-3.92 7.94" />
+        </svg>
+        <div>
+          <div class="checking-pill-title">Cek Lokasi</div>
+          <div class="checking-pill-sub" id="checking-role-sub">Presensi Mandiri Siswa</div>
+        </div>
+      </div>
+
+      <div class="radar-spinner-wrap" aria-hidden="true">
+        <div class="radar-spinner-arc"></div>
+        <div class="radar-center-dot">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+            <circle cx="12" cy="12" r="7" />
+            <circle cx="12" cy="12" r="2" />
+            <line x1="12" y1="2" x2="12" y2="5" />
+            <line x1="12" y1="19" x2="12" y2="22" />
+            <line x1="2" y1="12" x2="5" y2="12" />
+            <line x1="19" y1="12" x2="22" y2="12" />
+          </svg>
+        </div>
+      </div>
+
+      <h1 class="checking-heading">Memeriksa<span>.</span></h1>
+      <p class="status-subtitle" id="checking-desc" style="margin-bottom: 18px;">
+        Sistem sedang memvalidasi koordinat GPS dan integritas perangkat Anda di zona sekolah.
+      </p>
+
+      <div id="checking-alert" class="alert-box" style="width: 100%; max-width: 380px;"></div>
+    </div>
+  </main>
+
+  <script src="/assets/app.js"></script>
+  <script>
+    (async function () {
+      const params = new URLSearchParams(window.location.search);
+      const role = params.get('role') === 'guru' ? 'guru' : 'siswa';
+
+      document.getElementById('checking-role-sub').textContent =
+        role === 'guru' ? 'Presensi Mandiri Guru' : 'Presensi Mandiri Siswa';
+
+      let gpsData = null;
+      try {
+        gpsData = JSON.parse(sessionStorage.getItem(`tracely_gps_${role}`) || 'null');
+      } catch {}
+
+      if (!gpsData || !Number.isFinite(gpsData.latitude) || !Number.isFinite(gpsData.longitude)) {
+        window.location.href = `/aktifkan-lokasi?role=${role}`;
+        return;
+      }
+
+      const startTime = Date.now();
+      const MIN_DISPLAY_MS = 1200;
+
+      let selectedKelasId = gpsData.kelas_id || null;
+      if (role === 'siswa' && !selectedKelasId) {
+        try {
+          const savedKelas = JSON.parse(sessionStorage.getItem('tracely_kelas_siswa') || 'null');
+          if (savedKelas && savedKelas.id) selectedKelasId = Number(savedKelas.id);
+        } catch {}
+      }
+
+      try {
+        const res = await fetch('/api/absensi', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            role,
+            latitude: gpsData.latitude,
+            longitude: gpsData.longitude,
+            ...(selectedKelasId ? { kelas_id: selectedKelasId } : {}),
+          }),
+        });
+
+        const data = await res.json();
+        const elapsed = Date.now() - startTime;
+        if (elapsed < MIN_DISPLAY_MS) {
+          await new Promise((r) => setTimeout(r, MIN_DISPLAY_MS - elapsed));
+        }
+
+        if (res.status === 401) {
+          window.location.href = `/login?role=${role}`;
+          return;
+        }
+
+        if (!res.ok || !data.success) {
+          const failParams = new URLSearchParams({ role });
+          if (data.jarak_meter !== undefined) {
+            failParams.set('jarak', String(data.jarak_meter));
+          } else if (data.message) {
+            failParams.set('msg', data.message);
+          }
+          window.location.href = `/gagal-absen?${failParams.toString()}`;
+          return;
+        }
+
+        sessionStorage.setItem(`tracely_absen_result_${role}`, JSON.stringify(data.absensi));
+        window.location.href = `/berhasil-absen?role=${encodeURIComponent(role)}`;
+      } catch {
+        const failParams = new URLSearchParams({
+          role,
+          msg: 'Gagal memvalidasi lokasi ke server atau sinyal GPS tidak akurat. Silakan periksa kembali lokasi Anda.',
+        });
+        window.location.href = `/gagal-absen?${failParams.toString()}`;
+      }
+    })();
+  </script>
+</body>
+</html>
